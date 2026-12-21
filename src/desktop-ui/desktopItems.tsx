@@ -1,5 +1,5 @@
-import { FcFile, FcOpenedFolder } from "react-icons/fc"
 import { findFile } from "./fileTree"
+import { getFileIcon } from "./glyphs"
 import type { DesktopApp, DesktopDockEntry, DesktopFile, DesktopItem } from "./types"
 
 const defaultDockSize = 4
@@ -19,7 +19,7 @@ export function fileToDesktopItem(file: DesktopFile): DesktopItem {
         id: `file:${file.id}`,
         fileId: file.id,
         label: file.name,
-        icon: file.icon || (file.kind === "folder" ? <FcOpenedFolder size={30} /> : <FcFile size={30} />),
+        icon: getFileIcon(file),
         kind: "file",
     }
 }

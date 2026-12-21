@@ -1,4 +1,4 @@
-import { DesktopProvider, ResponsiveDesktopShell } from "./desktop-ui"
+import { DesktopProvider, ResponsiveDesktopShell, desktopThemes } from "./desktop-ui"
 import { desktopApps, desktopContextMenus, desktopFiles, desktopFileViewers } from "./desktop-content/registry"
 import { desktopSettings } from "./desktop-content/settings"
 
@@ -10,6 +10,7 @@ export default function App() {
             fileViewerRegistry={desktopFileViewers}
             files={desktopFiles}
             settings={desktopSettings}
+            themes={desktopThemes}
         >
             <ResponsiveDesktopShell />
         </DesktopProvider>

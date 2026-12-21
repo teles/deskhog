@@ -3,6 +3,8 @@ import type {
     DesktopApp,
     DesktopColorScheme,
     DesktopContextMenus,
+    DesktopThemeDefinition,
+    DesktopThemeLayout,
     DesktopFile,
     DesktopFileViewerDefinition,
     DesktopFileViewerMap,
@@ -20,16 +22,26 @@ export interface DesktopContextValue {
     fileViewerRegistry: DesktopFileViewerDefinition[]
     contextMenus: DesktopContextMenus
     settings: ResolvedDesktopSettings
+    /** Active theme id. */
+    theme: string
+    /** Active theme definition. */
+    activeTheme: DesktopThemeDefinition | undefined
+    /** Registered themes, including hidden ones. */
+    themes: DesktopThemeDefinition[]
+    /** Layout options of the active theme, with defaults applied. */
+    layout: DesktopThemeLayout
+    /** Active color scheme: the preferred one when the theme supports it, otherwise the theme's default. */
     colorScheme: DesktopColorScheme
-    /** @deprecated Use `colorScheme`. In the next minor version `theme` becomes the active theme id. */
-    theme: DesktopColorScheme
+    /** Color schemes the active theme supports. */
+    colorSchemes: DesktopColorScheme[]
     wallpaper: DesktopWallpaper
-    /** Wallpapers registered with the provider. */
+    /** Wallpapers offered by the active theme. */
     wallpapers: DesktopWallpaperDefinition[]
     wifiEnabled: boolean
+    /** Selects a theme by id. `"light"` and `"dark"` set the color scheme instead, for compatibility. */
+    setTheme: (themeId: string) => void
     setColorScheme: (colorScheme: DesktopColorScheme) => void
-    /** @deprecated Use `setColorScheme`. In the next minor version `setTheme` selects a theme by id. */
-    setTheme: (colorScheme: DesktopColorScheme) => void
+    /** Selects a wallpaper for the active theme. */
     setWallpaper: (wallpaper: DesktopWallpaper) => void
     setWifiEnabled: (enabled: boolean) => void
     windows: DesktopWindow[]

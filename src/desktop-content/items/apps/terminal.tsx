@@ -4,6 +4,7 @@ import {
     findDesktopWallpaper,
     useDesktop,
     type DesktopFile,
+    type DesktopThemeDefinition,
     type DesktopWindow,
 } from "../../../desktop-ui"
 
@@ -34,6 +35,7 @@ const commands = [
     "inspect",
     "launch",
     "ls",
+    "mode",
     "open",
     "pwd",
     "theme",
@@ -158,8 +160,12 @@ function TerminalApp() {
         openFile,
         restoreWindow,
         colorScheme,
+        colorSchemes,
         setColorScheme,
+        setTheme,
         setWallpaper,
+        theme,
+        themes,
         wallpaper,
         wallpapers,
         windows,
@@ -269,7 +275,8 @@ function TerminalApp() {
                             ["windows", "List open and minimized windows."],
                             ["focus <target>", "Restore/focus a matching window."],
                             ["close <target|all>", "Close matching windows."],
-                            ["theme [light|dark]", "Read or change the desktop theme."],
+                            ["theme [name]", "Read or change the desktop theme."],
+                            ["mode [light|dark]", "Read or change light or dark mode."],
                             ["wallpaper [name]", "Read or change wallpaper."],
                             ["tree [path]", "Print a folder tree."],
                             ["inspect <target>", "Show metadata for an app, file, or window."],
@@ -402,11 +409,43 @@ function TerminalApp() {
                 return [nextLine("success", `Closing ${matches.length} window${matches.length === 1 ? "" : "s"}.`)]
             }
 
-            case "theme":
-                if (!args[0]) return [nextLine("normal", `Theme: ${colorScheme}`)]
-                if (args[0] !== "light" && args[0] !== "dark") return [nextLine("error", "Usage: theme light|dark")]
+            case "theme": {
+                const listed = themes.filter((candidate) => !candidate.hidden)
+                const usage = `Usage: theme ${listed.map((candidate) => candidate.label.toLowerCase()).join("|")}`
+                const describe = (candidate: DesktopThemeDefinition) =>
+                    candidate.era && candidate.era !== candidate.label
+                        ? `${candidate.label} (${candidate.era})`
+                        : candidate.label
+                const current = themes.find((candidate) => candidate.id === theme)
+                if (!args[0]) {
+                    return [
+                        nextLine("normal", `Theme: ${current ? describe(current) : theme}`),
+                        nextLine("muted", usage),
+                    ]
+                }
+
+                const name = args[0].toLowerCase()
+                // `theme light|dark` changed the color scheme before themes existed.
+                if (name === "light" || name === "dark") return runCommand(`mode ${name}`)
+
+                const match = themes.find(
+                    (candidate) =>
+                        candidate.id === name || candidate.era === name || candidate.label.toLowerCase() === name
+                )
+                if (!match) return [nextLine("error", usage)]
+                setTheme(match.id)
+                return [nextLine("success", `Theme set to ${describe(match)}.`)]
+            }
+
+            case "mode":
+                if (!args[0]) return [nextLine("normal", `Mode: ${colorScheme}`)]
+                if (args[0] !== "light" && args[0] !== "dark") return [nextLine("error", "Usage: mode light|dark")]
+                if (!colorSchemes.includes(args[0])) {
+                    const label = themes.find((candidate) => candidate.id === theme)?.label ?? theme
+                    return [nextLine("error", `The ${label} theme only supports ${colorSchemes.join(" and ")} mode.`)]
+                }
                 setColorScheme(args[0])
-                return [nextLine("success", `Theme set to ${args[0]}.`)]
+                return [nextLine("success", `Mode set to ${args[0]}.`)]
 
             case "wallpaper":
                 if (!args[0]) return [nextLine("normal", `Wallpaper: ${wallpaper}`)]

@@ -43,7 +43,7 @@ function resolveApp(app: DesktopAppDefinition): DesktopApp {
     const { icon, order: _order, ...rest } = app
     return {
         ...rest,
-        icon: resolveContentIcon(icon, 32),
+        icon: resolveContentIcon(icon),
     }
 }
 
@@ -51,7 +51,7 @@ function resolveFile(file: DesktopFileDefinition): DesktopFileInput {
     const { icon, order: _order, folder: _folder, children, ...rest } = file
     return {
         ...rest,
-        icon: resolveContentIcon(icon, 32),
+        icon: resolveContentIcon(icon),
         children: children?.map(resolveFile),
     }
 }
@@ -78,13 +78,13 @@ export const desktopContextMenus: DesktopContextMenus = {
     desktop: (_target, desktop) => [
         {
             label: "Open Notes",
-            icon: resolveContentIcon("notes", 14),
+            icon: resolveContentIcon("notes"),
             onSelect: () => desktop.openApp("notes", { seed: "Opened from context menu" }),
         },
         {
             type: "submenu",
             label: "Open app",
-            icon: resolveContentIcon("idea", 14),
+            icon: resolveContentIcon("idea"),
             items: desktop.apps
                 .filter((app) => app.showInTaskbar !== false)
                 .map((app) => ({

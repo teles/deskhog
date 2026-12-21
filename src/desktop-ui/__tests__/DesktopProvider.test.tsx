@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest"
 import { DesktopShell } from "../components/DesktopShell"
 import { useDesktop, type DesktopContextValue } from "../DesktopContext"
 import { DesktopProvider, type DesktopProviderProps } from "../DesktopProvider"
-import type { DesktopApp, DesktopWindow } from "../types"
+import type { DesktopApp, DesktopThemeDefinition, DesktopWindow } from "../types"
 
 const apps: DesktopApp[] = [
     { id: "notes", name: "Notes", component: () => null },
@@ -143,33 +143,163 @@ describe("DesktopProvider color scheme", () => {
         expect(document.documentElement.dataset.desktopColorScheme).toBe("light")
     })
 
-    it("keeps the deprecated initialTheme and setTheme working as aliases", async () => {
+    it("still accepts light and dark through initialTheme and setTheme", async () => {
         const desktop = await renderDesktop(undefined, { apps, settings: { persistence: false, initialTheme: "dark" } })
 
         expect(desktop().colorScheme).toBe("dark")
-        expect(desktop().theme).toBe("dark")
+        expect(desktop().theme).toBe("retro")
 
         await act(async () => desktop().setTheme("light"))
         expect(desktop().colorScheme).toBe("light")
+        expect(desktop().theme).toBe("retro")
     })
 
-    it("migrates a color scheme saved under the legacy theme key", async () => {
+    it("migrates a color scheme saved under the key that now holds the theme", async () => {
         localStorage.setItem(`${storageKey}:theme`, "dark")
         const desktop = await renderDesktop(undefined, { apps, settings: { storageKey } })
 
         expect(desktop().colorScheme).toBe("dark")
         expect(localStorage.getItem(`${storageKey}:color-scheme`)).toBe("dark")
-        expect(localStorage.getItem(`${storageKey}:theme`)).toBeNull()
+        expect(localStorage.getItem(`${storageKey}:theme`)).toBe("retro")
     })
 
-    it("honors the deprecated persistence.theme flag", async () => {
+    it("does not persist the color scheme when persistence.colorScheme is off", async () => {
         localStorage.setItem(`${storageKey}:color-scheme`, "dark")
         const desktop = await renderDesktop(undefined, {
             apps,
-            settings: { storageKey, persistence: { theme: false } },
+            settings: { storageKey, persistence: { colorScheme: false } },
         })
 
         expect(desktop().colorScheme).toBe("light")
+    })
+})
+
+describe("DesktopProvider themes", () => {
+    const storageKey = "theme-test"
+    const paper = { id: "paper", label: "Paper", background: "#fdfaf3" }
+    const night = { id: "night", label: "Night", background: "#0b1120" }
+    const themes: DesktopThemeDefinition[] = [
+        { id: "plain", label: "Plain", colorSchemes: ["light", "dark"], icons: "outline-tile" },
+        {
+            id: "mono",
+            label: "Mono",
+            era: "1984",
+            colorSchemes: ["light"],
+            icons: "pixel",
+            layout: { titleAlign: "center", dock: "full-width", motion: "none" },
+            wallpapers: [paper, night],
+        },
+    ]
+
+    afterEach(() => {
+        localStorage.clear()
+        for (const key of Object.keys(document.documentElement.dataset)) delete document.documentElement.dataset[key]
+    })
+
+    it("starts with the first registered theme and mirrors it on the document", async () => {
+        const desktop = await renderDesktop(undefined, { apps, themes, settings: { persistence: false } })
+        const { dataset } = document.documentElement
+
+        expect(desktop().theme).toBe("plain")
+        expect(desktop().activeTheme).toBe(themes[0])
+        expect(dataset.desktopTheme).toBe("plain")
+        expect(dataset.desktopIcons).toBe("outline-tile")
+        expect(dataset.desktopTitleAlign).toBe("left")
+        expect(dataset.desktopDock).toBe("floating")
+        expect(dataset.desktopMotion).toBe("subtle")
+    })
+
+    it("selects a theme by id and applies its layout", async () => {
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            themes,
+            settings: { persistence: false, initialTheme: "mono" },
+        })
+        const { dataset } = document.documentElement
+
+        expect(desktop().theme).toBe("mono")
+        expect(desktop().layout).toEqual({ titleAlign: "center", dock: "full-width", motion: "none" })
+        expect(dataset.desktopIcons).toBe("pixel")
+        expect(dataset.desktopDock).toBe("full-width")
+
+        await act(async () => desktop().setTheme("plain"))
+        expect(dataset.desktopTheme).toBe("plain")
+
+        await act(async () => desktop().setTheme("missing"))
+        expect(desktop().theme).toBe("plain")
+    })
+
+    it("falls back to the first theme for an unknown initial theme", async () => {
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            themes,
+            settings: { persistence: false, initialTheme: "missing" },
+        })
+
+        expect(desktop().theme).toBe("plain")
+    })
+
+    it("uses a supported color scheme and keeps the preference for the next theme", async () => {
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            themes,
+            settings: { persistence: false, initialColorScheme: "dark" },
+        })
+
+        expect(desktop().colorScheme).toBe("dark")
+
+        await act(async () => desktop().setTheme("mono"))
+        expect(desktop().colorScheme).toBe("light")
+        expect(desktop().colorSchemes).toEqual(["light"])
+        expect(document.documentElement.dataset.desktopColorScheme).toBe("light")
+
+        await act(async () => desktop().setTheme("plain"))
+        expect(desktop().colorScheme).toBe("dark")
+    })
+
+    it("persists the theme and restores it on the next visit", async () => {
+        const desktop = await renderDesktop(undefined, { apps, themes, settings: { storageKey } })
+
+        await act(async () => desktop().setTheme("mono"))
+        expect(localStorage.getItem(`${storageKey}:theme`)).toBe("mono")
+
+        act(() => root?.unmount())
+        const next = await renderDesktop(undefined, { apps, themes, settings: { storageKey } })
+        expect(next().theme).toBe("mono")
+    })
+
+    it("offers each theme's wallpapers and remembers the choice per theme", async () => {
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            themes,
+            wallpapers: [paper],
+            settings: { storageKey, initialTheme: "mono" },
+        })
+
+        expect(desktop().wallpapers.map((wallpaper) => wallpaper.id)).toEqual(["paper", "night"])
+        expect(desktop().wallpaper).toBe("paper")
+
+        await act(async () => desktop().setWallpaper("night"))
+        expect(desktop().wallpaper).toBe("night")
+        expect(localStorage.getItem(`${storageKey}:wallpaper:mono`)).toBe("night")
+
+        await act(async () => desktop().setTheme("plain"))
+        expect(desktop().wallpapers.map((wallpaper) => wallpaper.id)).toEqual(["paper"])
+        expect(desktop().wallpaper).toBe("paper")
+
+        await act(async () => desktop().setTheme("mono"))
+        expect(desktop().wallpaper).toBe("night")
+    })
+
+    it("reads the wallpaper saved before wallpapers were stored per theme", async () => {
+        localStorage.setItem(`${storageKey}:wallpaper`, "night")
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            themes,
+            settings: { storageKey, initialTheme: "mono" },
+        })
+
+        expect(desktop().wallpaper).toBe("night")
     })
 })
 

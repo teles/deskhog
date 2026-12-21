@@ -1,11 +1,59 @@
-import type { ComponentType, ReactNode } from "react"
+import type { ComponentType, ReactElement } from "react"
 import type { DesktopMenuItem } from "./menuTypes"
+
+/** A glyph from the glyph registry, drawn in the active theme's icon treatment. */
+export interface DesktopIconSpec {
+    /** Glyph name, such as `"folder"` or `"timer"`. See `desktopGlyphs`. */
+    glyph: string
+    /** Item color. Treatments use it as the tile fill or gradient base. Any CSS color, including `var(--token)`. */
+    color?: string
+}
+
+/**
+ * An icon: a glyph name, a glyph with a color, or a React element. Glyphs follow the active theme's icon
+ * treatment; elements are rendered as they are in every theme.
+ */
+export type DesktopIcon = string | DesktopIconSpec | ReactElement
+
+export type DesktopIconTreatment = "outline-tile" | "pixel" | "glossy" | "flat-tile" | "phosphor"
+
+export interface DesktopThemeLayout {
+    /** Window title position. */
+    titleAlign: "left" | "center"
+    /** `"full-width"` attaches the dock to the bottom edge, like a taskbar. */
+    dock: "floating" | "full-width"
+    /** Animation intensity. `prefers-reduced-motion` always wins. */
+    motion: "none" | "subtle" | "full"
+}
+
+/**
+ * A theme changes how the desktop looks, never what it contains or how it behaves. Its tokens and slot
+ * styles live in CSS scoped to `:root[data-desktop-theme="<id>"]`; this definition holds the data the
+ * shell needs to offer and apply it.
+ */
+export interface DesktopThemeDefinition {
+    id: string
+    label: string
+    description?: string
+    /** Year shown on the theme timeline, such as `"1984"`. */
+    era?: string
+    /** Hidden themes are never listed; select them with `setTheme(id)`. */
+    hidden?: boolean
+    /** Supported color schemes. The first one is used when the preferred scheme is not supported. */
+    colorSchemes: DesktopColorScheme[]
+    /** Wallpapers offered while the theme is active. Defaults to the provider's `wallpapers`. */
+    wallpapers?: DesktopWallpaperDefinition[]
+    /** How glyph icons are drawn. */
+    icons: DesktopIconTreatment
+    layout?: Partial<DesktopThemeLayout>
+}
 
 export type DesktopFileKind = "folder" | "text" | "markdown" | "image" | "pdf" | "audio" | "video" | "url" | "component"
 export type DesktopColorScheme = "light" | "dark"
 
 /** Built-in wallpaper ids shipped with the library. */
 export type BuiltInDesktopWallpaper =
+    | "hills"
     | "aurora"
     | "grid"
     | "solid"
@@ -40,7 +88,7 @@ export interface DesktopFile {
     id: string
     name: string
     kind: DesktopFileKind
-    icon?: ReactNode
+    icon?: DesktopIcon
     showOnDesktop?: boolean
     content?: string
     url?: string
@@ -85,7 +133,7 @@ export interface DesktopAppProps<TData = unknown> {
 export interface DesktopApp<TData = any> {
     id: string
     name: string
-    icon?: ReactNode
+    icon?: DesktopIcon
     component: ComponentType<DesktopAppProps<TData>>
     defaultSize?: DesktopSize
     minSize?: DesktopSize
@@ -120,7 +168,7 @@ export interface DesktopWindow {
     id: string
     appId: string
     title: string
-    icon?: ReactNode
+    icon?: DesktopIcon
     data?: unknown
     zIndex: number
     status: DesktopWindowStatus
@@ -163,15 +211,15 @@ export interface DesktopContextMenuApi {
     files: DesktopFile[]
     windows: DesktopWindow[]
     focusedWindow?: DesktopWindow
+    theme: string
+    themes: DesktopThemeDefinition[]
     colorScheme: DesktopColorScheme
-    /** @deprecated Use `colorScheme`. In the next minor version `theme` becomes the active theme id. */
-    theme: DesktopColorScheme
+    colorSchemes: DesktopColorScheme[]
     wallpaper: DesktopWallpaper
     wallpapers: DesktopWallpaperDefinition[]
     wifiEnabled: boolean
+    setTheme: (themeId: string) => void
     setColorScheme: (colorScheme: DesktopColorScheme) => void
-    /** @deprecated Use `setColorScheme`. In the next minor version `setTheme` selects a theme by id. */
-    setTheme: (colorScheme: DesktopColorScheme) => void
     setWallpaper: (wallpaper: DesktopWallpaper) => void
     setWifiEnabled: (enabled: boolean) => void
     openWindow: (input: OpenWindowInput) => DesktopWindow | undefined
@@ -201,16 +249,19 @@ export interface DesktopContextMenus {
  * An entry in the mobile dock: an item id such as `"app:settings"` or `"file:data"`, or an object that
  * also overrides the label or icon shown in the dock.
  */
-export type DesktopDockEntry = string | { id: string; label?: string; icon?: ReactNode }
+export type DesktopDockEntry = string | { id: string; label?: string; icon?: DesktopIcon }
 
 export interface DesktopSettings {
     title?: string
     storageKey?: string
     /** Color scheme on the first visit. Defaults to `"light"`. */
     initialColorScheme?: DesktopColorScheme
-    /** @deprecated Use `initialColorScheme`. In the next minor version `initialTheme` selects a theme by id. */
-    initialTheme?: DesktopColorScheme
-    /** Wallpaper id on the first visit. */
+    /**
+     * Theme id on the first visit. Defaults to the first registered theme. For compatibility, `"light"` and
+     * `"dark"` set the initial color scheme instead when no theme has that id.
+     */
+    initialTheme?: string
+    /** Wallpaper id on the first visit, used when the initial theme offers it. */
     wallpaper?: DesktopWallpaper
     openOnSingleClick?: boolean
     persistence?: boolean | DesktopPersistenceSettings
@@ -222,13 +273,12 @@ export interface DesktopSettings {
 }
 
 /** Settings after defaults are applied, as exposed by `useDesktop().settings`. */
-export type ResolvedDesktopSettings = Required<Omit<DesktopSettings, "mobileDock">> &
-    Pick<DesktopSettings, "mobileDock">
+export type ResolvedDesktopSettings = Required<Omit<DesktopSettings, "mobileDock" | "initialTheme" | "wallpaper">> &
+    Pick<DesktopSettings, "mobileDock" | "initialTheme" | "wallpaper">
 
 export interface DesktopPersistenceSettings {
-    colorScheme?: boolean
-    /** @deprecated Use `colorScheme`. */
     theme?: boolean
+    colorScheme?: boolean
     wallpaper?: boolean
     windows?: boolean
 }
@@ -237,7 +287,7 @@ export interface OpenWindowInput<TData = unknown> {
     appId: string
     title?: string
     data?: TData
-    icon?: ReactNode
+    icon?: DesktopIcon
     size?: Partial<DesktopSize>
     position?: Partial<DesktopPoint>
 }
@@ -245,7 +295,7 @@ export interface OpenWindowInput<TData = unknown> {
 export interface DesktopItem {
     id: string
     label: string
-    icon?: ReactNode
+    icon?: DesktopIcon
     kind: "app" | "file"
     appId?: string
     fileId?: string

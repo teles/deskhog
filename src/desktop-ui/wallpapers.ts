@@ -4,6 +4,27 @@ import type { BuiltInDesktopWallpaper, DesktopColorScheme, DesktopWallpaper, Des
 /** @deprecated Use `DesktopWallpaperDefinition`. */
 export type DesktopWallpaperOption = DesktopWallpaperDefinition
 
+/** Wraps an SVG document as a CSS `url()` value. */
+export function svgDataUrl(svg: string): string {
+    return `url("data:image/svg+xml,${encodeURIComponent(svg.replace(/\s+/g, " ").trim())}")`
+}
+
+function hills(colors: { sky: string; sun: string; bird: string; far: string; mid: string; near: string }) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+        <rect width="1600" height="1000" fill="${colors.sky}"/>
+        <circle cx="560" cy="330" r="92" fill="${colors.sun}"/>
+        <g fill="none" stroke="${colors.bird}" stroke-width="3" stroke-linecap="round">
+            <path d="M760 250q16-13 32 0q16-13 32 0"/>
+            <path d="M860 300q12-10 24 0q12-10 24 0"/>
+            <path d="M700 330q10-8 20 0q10-8 20 0"/>
+        </g>
+        <path d="M0 720C220 650 430 660 640 705S1010 765 1220 700S1500 650 1600 665V1000H0Z" fill="${colors.far}"/>
+        <path d="M0 805C270 745 520 765 770 815S1190 865 1600 785V1000H0Z" fill="${colors.mid}"/>
+        <path d="M0 890C310 840 630 858 910 905S1360 945 1600 885V1000H0Z" fill="${colors.near}"/>
+    </svg>`
+    return `${svgDataUrl(svg)} center bottom / cover no-repeat, ${colors.sky}`
+}
+
 /**
  * Photo wallpapers keep their image URLs in `styles.css` (`--desktop-wallpaper-image-*`), so the
  * bundler that processes the stylesheet resolves and fingerprints them.
@@ -14,6 +35,29 @@ function photo(image: string, position: string) {
 
 /** Wallpapers shipped with the library. Pass your own list to `DesktopProvider` to replace or extend it. */
 export const desktopWallpapers: DesktopWallpaperDefinition[] = [
+    {
+        id: "hills",
+        label: "Hills",
+        description: "Paper landscape with a low sun.",
+        background: {
+            light: hills({
+                sky: "#f4f0e6",
+                sun: "#ecc47c",
+                bird: "#6b6455",
+                far: "#e8ddc4",
+                mid: "#d3c49f",
+                near: "#aeb08c",
+            }),
+            dark: hills({
+                sky: "#1d1c19",
+                sun: "#d9cfb4",
+                bird: "#8b8472",
+                far: "#2b2924",
+                mid: "#38352d",
+                near: "#434635",
+            }),
+        },
+    },
     {
         id: "aurora",
         label: "Aurora",

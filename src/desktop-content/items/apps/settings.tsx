@@ -1,8 +1,32 @@
-import { defineDesktopApp, resolveWallpaperBackground, useDesktop } from "../../../desktop-ui"
+import {
+    defineDesktopApp,
+    desktopWallpapers,
+    resolveWallpaperBackground,
+    useDesktop,
+    type DesktopThemeDefinition,
+} from "../../../desktop-ui"
+
+/** The default theme comes first, then the eras in chronological order. */
+function byEra(left: DesktopThemeDefinition, right: DesktopThemeDefinition) {
+    return (left.era ?? "").localeCompare(right.era ?? "")
+}
 
 function SettingsApp() {
-    const { colorScheme, settings, setColorScheme, setWallpaper, wallpaper, wallpapers, windows } = useDesktop()
+    const {
+        colorScheme,
+        colorSchemes,
+        settings,
+        setColorScheme,
+        setTheme,
+        setWallpaper,
+        theme,
+        themes,
+        wallpaper,
+        wallpapers,
+        windows,
+    } = useDesktop()
     const activeWindows = windows.filter((window) => window.status !== "closing")
+    const visibleThemes = themes.filter((candidate) => !candidate.hidden).sort(byEra)
 
     return (
         <div className="min-h-full bg-desk-panel-strong text-desk-text select-text">
@@ -21,26 +45,72 @@ function SettingsApp() {
                     <div>
                         <h2 className="m-0 text-[15px]">Appearance</h2>
                         <p className="m-0 mt-1 text-[12.5px] text-desk-muted">
-                            Theme and wallpaper are persisted locally.
+                            Each theme is an era of desktop design. Theme, mode, and wallpaper are saved on this device.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                        {(["light", "dark"] as const).map((candidate) => (
-                            <button
-                                aria-pressed={colorScheme === candidate}
-                                className={
-                                    colorScheme === candidate
-                                        ? "desktop-ui__button border-desk-accent bg-desk-accent-soft"
-                                        : "desktop-ui__button"
-                                }
-                                key={candidate}
-                                onClick={() => setColorScheme(candidate)}
-                                type="button"
-                            >
-                                {candidate[0].toUpperCase() + candidate.slice(1)}
-                            </button>
-                        ))}
-                    </div>
+                    {visibleThemes.length > 1 && (
+                        <div
+                            className="grid gap-3"
+                            role="radiogroup"
+                            aria-label="Theme"
+                            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}
+                        >
+                            {visibleThemes.map((candidate) => {
+                                const preview = (candidate.wallpapers ?? desktopWallpapers)[0]
+                                const isActive = theme === candidate.id
+
+                                return (
+                                    <button
+                                        aria-checked={isActive}
+                                        className={
+                                            isActive
+                                                ? "grid gap-2 rounded-desk border border-desk-accent bg-desk-accent-soft p-2 text-left"
+                                                : "grid gap-2 rounded-desk border border-desk-border bg-desk-bg-soft p-2 text-left hover:border-desk-border-strong"
+                                        }
+                                        key={candidate.id}
+                                        onClick={() => setTheme(candidate.id)}
+                                        role="radio"
+                                        type="button"
+                                    >
+                                        <span
+                                            className="block h-[64px] rounded-md border border-desk-border"
+                                            style={{
+                                                background: preview
+                                                    ? resolveWallpaperBackground(preview, candidate.colorSchemes[0])
+                                                    : undefined,
+                                            }}
+                                        />
+                                        <span className="grid gap-0.5">
+                                            <span className="text-[11px] font-semibold uppercase tracking-wide text-desk-muted">
+                                                {candidate.era ?? "Default"}
+                                            </span>
+                                            <strong>{candidate.label}</strong>
+                                            <span className="text-[12px] text-desk-muted">{candidate.description}</span>
+                                        </span>
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    )}
+                    {colorSchemes.length > 1 && (
+                        <div className="flex flex-wrap gap-2">
+                            {colorSchemes.map((candidate) => (
+                                <button
+                                    aria-pressed={colorScheme === candidate}
+                                    className={
+                                        colorScheme === candidate
+                                            ? "desktop-ui__button border-desk-accent bg-desk-accent-soft"
+                                            : "desktop-ui__button"
+                                    }
+                                    key={candidate}
+                                    onClick={() => setColorScheme(candidate)}
+                                    type="button"
+                                >
+                                    {candidate[0].toUpperCase() + candidate.slice(1)}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </section>
 
                 <section className="grid gap-3">

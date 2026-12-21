@@ -9,19 +9,6 @@ import {
     type PointerEvent as ReactPointerEvent,
     type CSSProperties,
 } from "react"
-import {
-    FcAudioFile,
-    FcCancel,
-    FcCheckmark,
-    FcFile,
-    FcFolder,
-    FcGlobe,
-    FcImageFile,
-    FcNext,
-    FcOpenedFolder,
-    FcSearch,
-    FcVideoFile,
-} from "react-icons/fc"
 import { DesktopContextMenu } from "../components/DesktopContextMenu"
 import { useDesktop } from "../DesktopContext"
 import { getFileSelectionRange, mergeFileSelection, toggleFileSelection } from "../fileSelection"
@@ -36,6 +23,8 @@ import {
 } from "../fileTree"
 import type { DesktopMenuItem } from "../menuTypes"
 import type { DesktopAppProps, DesktopContextMenuTarget, DesktopFile, DesktopPoint } from "../types"
+import { getFileIcon } from "../glyphs"
+import { DesktopIconView } from "../components/DesktopIconView"
 
 interface FileExplorerData {
     folderId?: string
@@ -70,14 +59,7 @@ interface MarqueeSession {
 }
 
 function FileIcon({ file }: { file: DesktopFile }) {
-    if (file.icon) return <>{file.icon}</>
-
-    if (file.kind === "folder") return <FcFolder size={22} />
-    if (file.kind === "image") return <FcImageFile size={22} />
-    if (file.kind === "audio") return <FcAudioFile size={22} />
-    if (file.kind === "video") return <FcVideoFile size={22} />
-    if (file.kind === "url") return <FcGlobe size={22} />
-    return <FcFile size={22} />
+    return <DesktopIconView icon={getFileIcon(file)} size={34} variant="tile" />
 }
 
 function getExplorerStorageKey(storageKey: string) {
@@ -424,7 +406,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
         const items: DesktopMenuItem[] = [
             {
                 label: "Select all",
-                icon: <FcCheckmark size={14} />,
+                icon: "check",
                 disabled: visibleFiles.length === 0,
                 shortcut: "⌘A",
                 onSelect: () => {
@@ -435,7 +417,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
             },
             {
                 label: "Clear selection",
-                icon: <FcCancel size={14} />,
+                icon: "close",
                 disabled: selectedFileIds.length === 0,
                 onSelect: () => {
                     setSelectedFileIds([])
@@ -450,7 +432,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
             const parentFolder = findParentFolder(files, targetFile.id)
             items.unshift({
                 label: "Show in folder",
-                icon: <FcOpenedFolder size={14} />,
+                icon: "folder-open",
                 onSelect: () => {
                     navigateToFolder(parentFolder?.id)
                     setSelectedFileIds([targetFile.id])
@@ -474,7 +456,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
                     onClick={() => navigateToFolder(undefined)}
                     type="button"
                 >
-                    <FcFolder size={16} />
+                    <DesktopIconView icon="folder" size={16} variant="inline" />
                     Desktop
                 </button>
                 {folders.map((folder) => (
@@ -484,7 +466,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
                         onClick={() => navigateToFolder(folder.id)}
                         type="button"
                     >
-                        <FcFolder size={16} />
+                        <DesktopIconView icon="folder" size={16} variant="inline" />
                         {folder.name}
                     </button>
                 ))}
@@ -500,7 +482,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
                     </button>
                     {path.map((folder) => (
                         <span key={folder.id} className="desktop-ui__breadcrumb-part">
-                            <FcNext size={14} />
+                            <DesktopIconView icon="chevron-right" size={14} variant="inline" />
                             <button type="button" onClick={() => navigateToFolder(folder.id)}>
                                 {folder.name}
                             </button>
@@ -509,7 +491,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
                 </nav>
 
                 <label className="desktop-ui__field desktop-ui__explorer-search min-h-[38px] flex items-center gap-[7px] mx-2.5 mt-2 px-[9px] border border-desk-border rounded-md bg-desk-bg-soft text-desk-muted focus-within:border-desk-accent focus-within:bg-desk-panel-strong">
-                    <FcSearch size={15} />
+                    <DesktopIconView icon="search" size={15} variant="inline" />
                     <input
                         aria-label="Search files"
                         className="min-w-0 w-full border-0 outline-none bg-transparent text-desk-text text-[13px] placeholder:text-desk-muted"
@@ -562,7 +544,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
 
                     {visibleFiles.length === 0 && (
                         <div className="desktop-ui__empty-state min-h-full grid place-content-center justify-items-center gap-2 text-desk-muted text-center p-6">
-                            <FcFile size={28} />
+                            <DesktopIconView icon="file" size={28} variant="inline" />
                             <p>{query.trim() ? "No files found." : "This folder is empty."}</p>
                         </div>
                     )}

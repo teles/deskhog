@@ -1,7 +1,7 @@
-import type { ReactNode } from "react"
-import type { DesktopApp, DesktopFileInput, DesktopFileKind } from "./types"
+import type { DesktopApp, DesktopFileInput, DesktopFileKind, DesktopIcon } from "./types"
 
-export type DesktopIconInput = ReactNode | string
+/** @deprecated Use `DesktopIcon`. */
+export type DesktopIconInput = DesktopIcon
 
 export interface DesktopAppDefinition<TData = unknown> extends Omit<DesktopApp<TData>, "icon"> {
     icon?: DesktopIconInput

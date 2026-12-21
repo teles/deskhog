@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useDesktop } from "../DesktopContext"
 import type { DesktopItem, DesktopPoint } from "../types"
 import { clamp } from "../utils"
+import { DesktopIconView } from "./DesktopIconView"
 
 interface DesktopIconProps {
     item: DesktopItem
@@ -135,7 +136,9 @@ export function DesktopIcon({
             style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
             type="button"
         >
-            <span className="desktop-ui__desktop-icon-glyph">{item.icon}</span>
+            <span className="desktop-ui__desktop-icon-glyph">
+                <DesktopIconView icon={item.icon} fallback="app" size={40} variant="tile" />
+            </span>
             <span className="desktop-ui__desktop-icon-label">{item.label}</span>
         </button>
     )

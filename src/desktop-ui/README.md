@@ -18,13 +18,11 @@ import { DesktopProvider, ResponsiveDesktopShell } from "./desktop-ui"
 Apps are React components registered with the provider.
 
 ```tsx
-import { FcTodoList } from "react-icons/fc"
-
 const apps = [
     {
         id: "notes",
         name: "Notes",
-        icon: <FcTodoList size={18} />,
+        icon: { glyph: "notes", color: "#f2b630" },
         component: NotesApp,
         defaultSize: { width: 620, height: 500 },
         minSize: { width: 360, height: 260 },
@@ -47,6 +45,28 @@ restores the existing window. Leave it unset for apps that should allow multiple
 windows, such as terminals, file explorers, documents, or folders.
 
 Use `useDesktop()` inside app components to open windows/files, update titles, snap/minimize windows, or read the file registry.
+
+### Icons
+
+Apps, files, dock entries, windows, and menu items take a `DesktopIcon`:
+
+- a glyph name, such as `"folder"`, drawn in the active theme's icon treatment;
+- a glyph with the item's color, such as `{ glyph: "timer", color: "#d9463b" }`;
+- a React element, rendered as is in every theme.
+
+Glyph names come from `desktopGlyphs` (Lucide icons through `react-icons`). Pass
+`glyphs` to the provider to add names or replace built-in ones:
+
+```tsx
+import { LuRocket } from "react-icons/lu"
+
+<DesktopProvider apps={apps} glyphs={{ rocket: LuRocket }}>
+```
+
+Files without an icon get the icon of their kind (`getFileIcon`). Render any
+`DesktopIcon` in custom UI with `DesktopIconView`: `variant="tile"` draws the
+theme's treatment around the glyph, `variant="inline"` draws the glyph alone in
+the text color, and `fallback` covers empty icons and unknown glyph names.
 
 ### Files
 
@@ -209,16 +229,78 @@ the visible children.
 The built-in File Explorer persists its last folder, search query, and selection
 under `settings.storageKey`.
 
+### Themes
+
+A theme is a complete visual style: colors, type, window chrome, icon
+treatment, wallpapers, and a few layout options. Themes never change content or
+behavior. The library ships three:
+
+| Theme | Export        | Era  | Color schemes | Look                                          |
+| ----- | ------------- | ---- | ------------- | --------------------------------------------- |
+| Retro | `retroTheme`  |      | light, dark   | Cream paper, ink outlines, hard shadows       |
+| 1984  | `bitmapTheme` | 1984 | light         | One-bit black and white, dithered and striped |
+| Aero  | `aeroTheme`   | 2007 | light         | Glass, gloss, and blue skies                  |
+
+Retro is the default. Register the themes visitors can choose from; the first
+one is used on the first visit unless `settings.initialTheme` names another:
+
+```tsx
+import { DesktopProvider, ResponsiveDesktopShell, desktopThemes } from "./desktop-ui"
+
+;<DesktopProvider apps={apps} themes={desktopThemes} settings={{ initialTheme: "retro" }}>
+    <ResponsiveDesktopShell />
+</DesktopProvider>
+```
+
+`useDesktop()` exposes `theme`, `themes`, `activeTheme`, `layout`, and
+`setTheme(id)`. When more than one theme is registered, the menu bar and the
+desktop context menu list them; `getAppearanceMenuItems(useDesktop())` builds
+the same submenus for custom menus.
+
+A custom theme is a definition plus a stylesheet. The definition is data:
+
+```tsx
+const paperTheme = defineDesktopTheme({
+    id: "paper",
+    label: "Paper",
+    era: "1990",
+    colorSchemes: ["light"],
+    icons: "flat-tile", // "outline-tile" | "pixel" | "glossy" | "flat-tile" | "phosphor"
+    layout: { titleAlign: "center", dock: "full-width", motion: "subtle" },
+    wallpapers: [{ id: "paper", label: "Paper", background: "#f4efe4" }],
+})
+```
+
+The stylesheet overrides tokens, and may restyle the stable slots, under the
+theme's selector (see [Styling](#styling)):
+
+```css
+:root[data-desktop-theme="paper"] {
+    --desktop-accent: #8a3b12;
+    --desktop-titlebar-bg: #e8dcc4;
+    --desktop-border-width: 1px;
+}
+```
+
+Set `hidden: true` for a theme that is never listed but can be selected with
+`setTheme(id)`. See `docs/theme-contract.md` for the full contract: the token
+list, the stable slots, the icon treatments, and accessibility requirements.
+
 ### Color scheme
 
-The shell supports a light and a dark color scheme. Set the first-visit scheme
-with `settings.initialColorScheme`, and read or change it with
+The color scheme is light or dark. Set the first-visit scheme with
+`settings.initialColorScheme`, and read or change it with
 `useDesktop().colorScheme` and `setColorScheme`. The provider mirrors it on
 `<html data-desktop-color-scheme="light|dark">`.
 
-`settings.initialTheme`, `useDesktop().theme`, and `setTheme` still work as
-deprecated aliases. In the next minor version they will refer to selectable
-themes (see `docs/theme-contract.md`).
+Each theme lists the schemes it supports in `colorSchemes`. The scheme is a
+preference: a theme that does not support it uses its first scheme, and the
+preference comes back with the next theme that does. `useDesktop().colorSchemes`
+lists the schemes of the active theme, and the menus offer the toggle only when
+there is a choice.
+
+For compatibility with earlier versions, `initialTheme: "light" | "dark"` and
+`setTheme("light" | "dark")` set the color scheme when no theme has that id.
 
 ### Wallpapers
 
@@ -226,10 +308,14 @@ Wallpapers are data: an id, a label, an optional description, and a CSS
 `background` value, either one string or one per color scheme. Backgrounds may
 use the `--desktop-*` tokens, so they follow the color scheme automatically.
 
-The built-in list is exported as `desktopWallpapers`. Pass `wallpapers` to the
-provider to replace it, or spread the built-ins to extend it. Set the
-first-visit wallpaper with `settings.wallpaper`; an unknown id falls back to the
-first registered wallpaper.
+The built-in list is exported as `desktopWallpapers`; its first entry, Hills,
+is an illustrated landscape that follows the color scheme. A theme may bring
+its own list (`bitmapWallpapers`, `aeroWallpapers`); themes without one use the
+provider's `wallpapers`. Pass `wallpapers` to the provider to replace the
+built-ins, or spread them to extend the list. Set the first-visit wallpaper with
+`settings.wallpaper`; a theme that does not offer that id starts on its first
+wallpaper. The chosen wallpaper is remembered per theme. `svgDataUrl(svg)`
+turns inline SVG into a `url()` for illustrated or patterned backgrounds.
 
 ```tsx
 import paperUrl from "./paper.jpg"
@@ -254,8 +340,8 @@ const wallpapers = [
 </DesktopProvider>
 ```
 
-`useDesktop()` exposes `wallpaper`, `wallpapers`, and `setWallpaper` for custom
-settings UIs. Use `resolveWallpaperBackground(wallpaper, colorScheme)` to render
+`useDesktop()` exposes `wallpaper`, `wallpapers` (those of the active theme),
+and `setWallpaper` for custom settings UIs. Use `resolveWallpaperBackground(wallpaper, colorScheme)` to render
 previews. A custom shell root with the `desktop-ui` class can paint the active
 wallpaper with `style={useWallpaperStyle()}`.
 
@@ -278,20 +364,23 @@ Image credits:
 ### Persistence
 
 Set `settings.persistence` to persist shell state under `settings.storageKey`.
-By default, color scheme, wallpaper, and window layout persistence are enabled:
+By default, theme, color scheme, wallpaper, and window layout persistence are
+enabled:
 
 ```tsx
 <DesktopProvider
     settings={{
         storageKey: "my-desktop",
-        persistence: { colorScheme: true, wallpaper: true, windows: true },
+        persistence: { theme: true, colorScheme: true, wallpaper: true, windows: true },
     }}
 />
 ```
 
-Keys are `${storageKey}:color-scheme`, `${storageKey}:wallpaper`, and
-`${storageKey}:windows`. A color scheme saved by earlier versions under
-`${storageKey}:theme` is migrated on load.
+Keys are `${storageKey}:theme`, `${storageKey}:color-scheme`,
+`${storageKey}:wallpaper:<themeId>`, and `${storageKey}:windows`. Values saved
+by earlier versions are migrated: a light/dark value under `${storageKey}:theme`
+becomes the color scheme, and `${storageKey}:wallpaper` is read when a theme has
+no wallpaper of its own yet.
 
 Window layout persistence stores serializable window data, geometry, status, and
 z-order. Non-serializable data is ignored instead of breaking storage.
@@ -358,13 +447,16 @@ presentation.
 ## Styling
 
 The library uses plain CSS in `styles.css`, scoped under `.desktop-ui`. Every
-color, shadow, and surface comes from a `--desktop-*` token defined at the top
-of the file: once for the light scheme in `:root`, and again for the values that
-differ in `:root[data-desktop-color-scheme="dark"]`. Component rules contain no
-raw colors and no scheme-specific selectors, and `__tests__/styles.test.ts`
-enforces both.
+color, shadow, border, and surface comes from a `--desktop-*` token. The base
+tokens at the top of the file are the Retro theme: once in `:where(:root)`, and
+again for the values that differ in
+`:where(:root[data-desktop-color-scheme="dark"])`. The other built-in themes
+override them in `themes/<id>.css`, scoped to
+`:root[data-desktop-theme="<id>"]`. Component rules contain no raw colors and no
+scheme-specific selectors, and `__tests__/styles.test.ts` enforces this for the
+base stylesheet and every theme stylesheet.
 
-Override tokens to restyle the shell:
+Base tokens use `:where()`, so overrides win without extra specificity:
 
 ```css
 :root {
@@ -377,10 +469,16 @@ Override tokens to restyle the shell:
 }
 ```
 
+The provider also mirrors the active theme on `<html>` for CSS hooks:
+`data-desktop-theme`, `data-desktop-color-scheme`, `data-desktop-icons` (the
+icon treatment), `data-desktop-title-align`, `data-desktop-dock`, and
+`data-desktop-motion`.
+
 Stable hooks for custom CSS:
 
 | Element          | Selector                                                                                                                      |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Icons            | `.desktop-ui__icon`, `.desktop-ui__icon--tile`, `.desktop-ui__icon--inline`, `[data-glyph="<name>"]`                          |
 | Focused window   | `.desktop-ui__window.is-focused`                                                                                              |
 | Window controls  | `.desktop-ui__window-controls [data-control="snap-left" \| "snap-right" \| "minimize" \| "maximize" \| "restore" \| "close"]` |
 | Text fields      | `.desktop-ui__field`                                                                                                          |
@@ -429,8 +527,9 @@ pnpm build:lib
 ```
 
 Outputs an ESM bundle and `.d.ts` files under `dist/desktop-ui`. CSS is shipped
-as a side-effect-free file at `web-desktop-ui/styles.css`. `react`,
-`react-dom`, and `react-icons/fc` are externalized.
+as a side-effect-free file at `web-desktop-ui/styles.css`, which imports the
+theme stylesheets. `react`, `react-dom`, and `react-icons` are externalized. The
+library loads no fonts: themes name font stacks with system fallbacks.
 
 ## Tests
 

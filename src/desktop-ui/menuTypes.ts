@@ -1,10 +1,10 @@
-import type { ReactNode } from "react"
+import type { DesktopIcon } from "./types"
 
 export interface DesktopMenuActionItem {
     type?: "item"
     id?: string
     label: string
-    icon?: ReactNode
+    icon?: DesktopIcon
     shortcut?: string
     disabled?: boolean
     checked?: boolean
@@ -16,7 +16,7 @@ export interface DesktopMenuSubmenuItem {
     type: "submenu"
     id?: string
     label: string
-    icon?: ReactNode
+    icon?: DesktopIcon
     shortcut?: string
     disabled?: boolean
     checked?: boolean

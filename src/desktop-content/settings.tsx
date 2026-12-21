@@ -5,7 +5,7 @@ import { resolveContentIcon } from "./icons"
 export const desktopSettings: DesktopSettings = {
     title: "Teles OS",
     storageKey: "web-desktop-ui-demo",
-    wallpaper: "misty-valley",
+    wallpaper: "hills",
     openOnSingleClick: false,
     mobileDock: [{ id: "file:data", icon: resolveContentIcon("csv") }, "app:about", "app:settings"],
 }

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type UIEvent } from "react"
-import { FcCancel, FcCheckmark, FcServices, FcViewDetails } from "react-icons/fc"
-import { LuBatteryFull, LuMaximize2, LuMinimize2, LuSearch, LuSignalHigh, LuWifi, LuWifiOff, LuX } from "react-icons/lu"
+import { LuBatteryFull, LuSignalHigh, LuWifi, LuWifiOff } from "react-icons/lu"
 import { useDesktop } from "../DesktopContext"
 import { getDesktopItems, getDockItems } from "../desktopItems"
 import type { DesktopApp, DesktopDockEntry, DesktopFile, DesktopItem, DesktopWindow } from "../types"
 import { useFullscreen } from "../useFullscreen"
 import { useWallpaperStyle } from "../useWallpaperStyle"
+import { DesktopIconView } from "./DesktopIconView"
 
 const mobileLauncherPageSize = 20
 
@@ -333,7 +333,7 @@ function MobileLauncher({
                             aria-label={`Open active windows, ${openWindowCount} active`}
                             onClick={onOpenWindows}
                         >
-                            <FcViewDetails size={18} aria-hidden="true" />
+                            <DesktopIconView icon="windows" size={18} variant="inline" />
                             <strong aria-hidden="true">{openWindowCount}</strong>
                         </button>
                     ) : null
@@ -341,7 +341,7 @@ function MobileLauncher({
             />
 
             <div className="desktop-ui__field desktop-ui__mobile-spotlight" role="search">
-                <LuSearch size={15} aria-hidden="true" />
+                <DesktopIconView icon="search" size={15} variant="inline" />
                 <input
                     type="search"
                     inputMode="search"
@@ -358,7 +358,7 @@ function MobileLauncher({
                         aria-label="Clear search"
                         onClick={() => setSearchQuery("")}
                     >
-                        <LuX size={14} />
+                        <DesktopIconView icon="close" size={14} variant="inline" />
                     </button>
                 )}
             </div>
@@ -436,7 +436,7 @@ function MobileLauncher({
                                 onClick={() => onOpenItem(item)}
                             >
                                 <span className="desktop-ui__mobile-app-icon" aria-hidden="true">
-                                    {item.icon || <FcServices size={34} />}
+                                    <DesktopIconView icon={item.icon} fallback="app" size={56} variant="tile" />
                                     {badgeCount > 0 && (
                                         <span className="desktop-ui__mobile-app-badge" aria-hidden="true">
                                             {badgeCount}
@@ -469,7 +469,7 @@ function MobileLauncherIcon({ badgeCount, isActive, item, onOpenItem }: MobileLa
             onClick={() => onOpenItem(item)}
         >
             <span className="desktop-ui__mobile-app-icon" aria-hidden="true">
-                {item.icon || <FcServices size={34} />}
+                <DesktopIconView icon={item.icon} fallback="app" size={56} variant="tile" />
                 {badgeCount > 0 && (
                     <span className="desktop-ui__mobile-app-badge" aria-hidden="true">
                         {badgeCount}
@@ -506,7 +506,7 @@ function MobileWindowFrame({ window }: MobileWindowFrameProps) {
                             aria-label="Open active windows"
                             onClick={() => setActiveWindowsPanelOpen(true)}
                         >
-                            <FcViewDetails size={16} aria-hidden="true" />
+                            <DesktopIconView icon="windows" size={16} variant="inline" />
                         </button>
                         {isFullscreenSupported && (
                             <button
@@ -516,7 +516,11 @@ function MobileWindowFrame({ window }: MobileWindowFrameProps) {
                                 aria-pressed={isFullscreen}
                                 onClick={toggleFullscreen}
                             >
-                                {isFullscreen ? <LuMinimize2 size={14} /> : <LuMaximize2 size={14} />}
+                                <DesktopIconView
+                                    icon={isFullscreen ? "fullscreen-exit" : "fullscreen"}
+                                    size={14}
+                                    variant="inline"
+                                />
                             </button>
                         )}
                         <button
@@ -525,13 +529,13 @@ function MobileWindowFrame({ window }: MobileWindowFrameProps) {
                             aria-label={`Close ${window.title}`}
                             onClick={() => closeWindow(window.id)}
                         >
-                            <FcCancel size={16} aria-hidden="true" />
+                            <DesktopIconView icon="close" size={16} variant="inline" />
                         </button>
                     </div>
                 }
             />
             <div className="desktop-ui__mobile-window-title-bar" aria-hidden="true">
-                <span>{window.icon}</span>
+                <DesktopIconView icon={window.icon} fallback="app" size={16} variant="inline" />
                 <strong>{window.title}</strong>
             </div>
             <div className="desktop-ui__mobile-window-body">
@@ -578,7 +582,7 @@ function MobileTaskSwitcher({ windows, onCloseAll, onCloseWindow, onRestoreWindo
                         aria-label="Close active windows"
                         onClick={() => setActiveWindowsPanelOpen(false)}
                     >
-                        <FcCancel size={18} />
+                        <DesktopIconView icon="close" size={18} variant="inline" />
                     </button>
                 </header>
                 <div className="desktop-ui__mobile-window-list">
@@ -599,12 +603,16 @@ function MobileTaskSwitcher({ windows, onCloseAll, onCloseWindow, onRestoreWindo
                                     setActiveWindowsPanelOpen(false)
                                 }}
                             >
-                                <span aria-hidden="true">{window.icon}</span>
+                                <span aria-hidden="true">
+                                    <DesktopIconView icon={window.icon} fallback="app" size={18} variant="inline" />
+                                </span>
                                 <span>
                                     <strong>{window.title}</strong>
                                     <small>{getWindowStatusLabel(window)}</small>
                                 </span>
-                                {focusedWindow?.id === window.id && <FcCheckmark size={16} aria-hidden="true" />}
+                                {focusedWindow?.id === window.id && (
+                                    <DesktopIconView icon="check" size={16} variant="inline" />
+                                )}
                             </button>
                             <button
                                 className="desktop-ui__mobile-window-close"
@@ -612,7 +620,7 @@ function MobileTaskSwitcher({ windows, onCloseAll, onCloseWindow, onRestoreWindo
                                 aria-label={`Close ${window.title}`}
                                 onClick={() => onCloseWindow(window.id)}
                             >
-                                <FcCancel size={16} />
+                                <DesktopIconView icon="close" size={16} variant="inline" />
                             </button>
                         </div>
                     ))}

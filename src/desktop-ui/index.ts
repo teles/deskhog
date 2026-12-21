@@ -2,6 +2,7 @@ export { DesktopProvider } from "./DesktopProvider"
 export { useDesktop } from "./DesktopContext"
 export { DesktopShell } from "./components/DesktopShell"
 export { MobileShell } from "./components/MobileShell"
+export { DesktopIconView } from "./components/DesktopIconView"
 export { ResponsiveDesktopShell } from "./components/ResponsiveDesktopShell"
 export {
     buildDesktopFileTree,
@@ -23,7 +24,22 @@ export {
     getWallpaperStyle,
     isDesktopWallpaper,
     resolveWallpaperBackground,
+    svgDataUrl,
 } from "./wallpapers"
+export {
+    aeroTheme,
+    bitmapTheme,
+    defaultThemeLayout,
+    defineDesktopTheme,
+    desktopThemes,
+    findDesktopTheme,
+    resolveThemeLayout,
+    retroTheme,
+} from "./themes"
+export { aeroWallpapers, bitmapWallpapers } from "./themes/wallpapers"
+export { defineDesktopGlyphs, desktopGlyphs, getFileIcon, toDesktopIconSpec } from "./glyphs"
+export { useDesktopGlyphs } from "./DesktopGlyphContext"
+export { getAppearanceMenuItems } from "./appearanceMenu"
 export { appToDesktopItem, fileToDesktopItem, getDesktopItems, getDockItems, resolveDesktopItem } from "./desktopItems"
 export { windowCloseAnimationMs, windowReducer } from "./windowReducer"
 export { createWindowId } from "./utils"
@@ -31,6 +47,8 @@ export { useFullscreen } from "./useFullscreen"
 export { useMediaQuery } from "./useMediaQuery"
 export { useWallpaperStyle } from "./useWallpaperStyle"
 export type { ResponsiveDesktopShellProps } from "./components/ResponsiveDesktopShell"
+export type { DesktopIconViewProps } from "./components/DesktopIconView"
+export type { DesktopGlyphComponent, DesktopGlyphSet } from "./glyphs"
 export type { DesktopWallpaperOption } from "./wallpapers"
 export type { DesktopProviderProps } from "./DesktopProvider"
 export type { WindowAction, WorkspaceBounds } from "./windowReducer"
@@ -58,11 +76,16 @@ export type {
     DesktopFileSource,
     DesktopFileViewerMap,
     DesktopFileViewerDefinition,
+    DesktopIcon,
+    DesktopIconSpec,
+    DesktopIconTreatment,
     DesktopItem,
     DesktopPersistenceSettings,
     DesktopPoint,
     DesktopSettings,
     DesktopSize,
+    DesktopThemeDefinition,
+    DesktopThemeLayout,
     DesktopWallpaper,
     DesktopWallpaperDefinition,
     DesktopWindow,

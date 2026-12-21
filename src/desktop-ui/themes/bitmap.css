@@ -1,0 +1,159 @@
+/* ─── Theme: 1984 (bitmap) ──────────────────────────────────────────────────── */
+/* One-bit black and white: 1px lines, hard 1px shadows, striped title bars, inverted selection. */
+:root[data-desktop-theme="bitmap"] {
+    color-scheme: light;
+
+    --desktop-font: "ChicagoFLF", "Chicago", Geneva, "Monaco", ui-monospace, Menlo, monospace;
+    --desktop-font-mono: "Monaco", ui-monospace, Menlo, monospace;
+    --desktop-font-display: var(--desktop-font);
+    --desktop-font-size: 12px;
+
+    --desktop-bg: #ffffff;
+    --desktop-bg-strong: #ffffff;
+    --desktop-bg-soft: #ffffff;
+    --desktop-panel: #ffffff;
+    --desktop-panel-strong: #ffffff;
+    --desktop-line: #000000;
+    --desktop-border: #000000;
+    --desktop-border-strong: #000000;
+    --desktop-text: #000000;
+    --desktop-muted: #555555;
+    --desktop-accent: #000000;
+    --desktop-accent-soft: rgba(0, 0, 0, 0.12);
+    --desktop-accent-text: #ffffff;
+    --desktop-danger: #000000;
+    --desktop-danger-text: #ffffff;
+    --desktop-brand: #000000;
+    --desktop-brand-text: #ffffff;
+
+    --desktop-border-width: 1px;
+    --desktop-radius: 0;
+    --desktop-radius-control: 0;
+    --desktop-radius-menu: 0;
+    --desktop-radius-pill: 0;
+
+    --desktop-shadow-color: #000000;
+    --desktop-shadow: 2px 2px 0 #000000;
+    --desktop-shadow-inactive: 1px 1px 0 #000000;
+    --desktop-shadow-menu: 2px 2px 0 #000000;
+    --desktop-shadow-control: none;
+    --desktop-overlay: rgba(0, 0, 0, 0.5);
+
+    --desktop-selection-bg: #000000;
+    --desktop-selection-text: #ffffff;
+    --desktop-focus-ring: #000000;
+
+    --desktop-taskbar-bg: #ffffff;
+    --desktop-taskbar-border: #000000;
+    --desktop-taskbar-height: 26px;
+    --desktop-brand-border: #000000;
+    --desktop-brand-shadow: none;
+    --desktop-brand-mark-bg: #ffffff;
+    --desktop-brand-mark-radius: 0;
+
+    --desktop-button-bg: #ffffff;
+    --desktop-button-bg-hover: #ffffff;
+    --desktop-button-border: #000000;
+    --desktop-button-shadow: none;
+    --desktop-button-primary-bg: #000000;
+    --desktop-button-primary-text: #ffffff;
+
+    --desktop-window-bg: #ffffff;
+    --desktop-window-border: #000000;
+    --desktop-window-body-bg: #ffffff;
+    --desktop-titlebar-bg: #ffffff;
+    --desktop-titlebar-text: #000000;
+    --desktop-titlebar-bg-inactive: #ffffff;
+    --desktop-titlebar-text-inactive: #555555;
+    --desktop-titlebar-pattern: repeating-linear-gradient(180deg, #000000 0 1px, transparent 1px 2px);
+    --desktop-titlebar-pattern-inactive: none;
+    --desktop-titlebar-border: #000000;
+    --desktop-titlebar-height: 22px;
+    --desktop-title-size: 12px;
+    --desktop-title-weight: 700;
+    --desktop-title-bg: #ffffff;
+    --desktop-title-padding: 0 8px;
+
+    --desktop-control-size: 13px;
+    --desktop-control-radius: 0;
+    --desktop-control-bg: #ffffff;
+    --desktop-control-text: #000000;
+    --desktop-control-border: #000000;
+    --desktop-control-close-bg: #ffffff;
+    --desktop-control-close-text: #000000;
+
+    --desktop-icon-ink: #000000;
+    --desktop-icon-tile-radius: 0;
+    --desktop-icon-stroke: 2.5;
+    --desktop-icon-label-bg: #ffffff;
+    --desktop-icon-label-text: #000000;
+    --desktop-icon-label-bg-selected: #000000;
+    --desktop-icon-label-text-selected: #ffffff;
+    --desktop-icon-label-radius: 0;
+
+    --desktop-dock-bg: #ffffff;
+    --desktop-dock-border: #000000;
+    --desktop-dock-shadow: none;
+    --desktop-dock-radius: 0;
+
+    --desktop-mobile-dock-radius: 0;
+    --desktop-mobile-icon-bg: #ffffff;
+    --desktop-mobile-icon-border: #000000;
+    --desktop-mobile-icon-shadow: none;
+    --desktop-mobile-icon-shadow-active: 2px 2px 0 #000000;
+    --desktop-mobile-badge-shadow: 0 0 0 1px #ffffff;
+    --desktop-mobile-spotlight-shadow: none;
+    --desktop-mobile-dock-shadow: none;
+    --desktop-mobile-sheet-shadow: 0 -1px 0 #000000;
+}
+
+/* Title bars draw the stripes inside a 2px inset, as on the original. */
+:root[data-desktop-theme="bitmap"] .desktop-ui__window.is-focused .desktop-ui__window-titlebar {
+    background-origin: content-box;
+    background-clip: content-box, border-box;
+    padding-block: 3px;
+}
+
+/* Window controls are plain boxes: the glyph appears only on hover. */
+:root[data-desktop-theme="bitmap"] .desktop-ui__window-controls .desktop-ui__icon--inline,
+:root[data-desktop-theme="bitmap"] .desktop-ui__window-menu .desktop-ui__icon--inline {
+    visibility: hidden;
+}
+
+:root[data-desktop-theme="bitmap"]
+    .desktop-ui__window-controls
+    .desktop-ui__icon-button:hover
+    .desktop-ui__icon--inline,
+:root[data-desktop-theme="bitmap"] .desktop-ui__window-menu .desktop-ui__icon-button:hover .desktop-ui__icon--inline {
+    visibility: visible;
+}
+
+:root[data-desktop-theme="bitmap"] .desktop-ui__window-controls .desktop-ui__icon--inline > svg,
+:root[data-desktop-theme="bitmap"] .desktop-ui__window-menu .desktop-ui__icon--inline > svg {
+    width: 9px;
+    height: 9px;
+}
+
+:root[data-desktop-theme="bitmap"] .desktop-ui__window-controls,
+:root[data-desktop-theme="bitmap"] .desktop-ui__window-menu {
+    padding: 0 4px;
+    background: var(--desktop-title-bg);
+}
+
+:root[data-desktop-theme="bitmap"] .desktop-ui__window:not(.is-focused) .desktop-ui__window-controls,
+:root[data-desktop-theme="bitmap"] .desktop-ui__window:not(.is-focused) .desktop-ui__window-menu {
+    visibility: hidden;
+}
+
+:root[data-desktop-theme="bitmap"] .desktop-ui__menu-trigger {
+    font-weight: 700;
+}
+
+:root[data-desktop-theme="bitmap"] .desktop-ui__desktop-icon.is-selected .desktop-ui__icon--tile {
+    background: var(--desktop-line);
+    color: var(--desktop-panel-strong);
+}
+
+:root[data-desktop-theme="bitmap"] .desktop-ui__desktop-icon.is-selected .desktop-ui__desktop-icon-glyph {
+    filter: none;
+}

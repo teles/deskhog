@@ -17,7 +17,7 @@ export default defineConfig({
             fileName: () => "index.js",
         },
         rollupOptions: {
-            external: ["react", "react-dom", "react/jsx-runtime", "react-icons/fc"],
+            external: ["react", "react-dom", "react/jsx-runtime", /^react-icons\//],
         },
     },
 })

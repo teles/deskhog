@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { FcDownRight, FcMenu, FcMinus, FcNext, FcPrevious } from "react-icons/fc"
-import { VscChromeClose, VscChromeMaximize, VscChromeRestore } from "react-icons/vsc"
 import { DesktopContextMenu } from "./DesktopContextMenu"
 import { useDesktop } from "../DesktopContext"
 import type { DesktopPoint, DesktopSize, DesktopWindow } from "../types"
 import { clamp } from "../utils"
+import { DesktopIconView } from "./DesktopIconView"
 
 interface WindowFrameProps {
     window: DesktopWindow
@@ -186,8 +185,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                     isClosing ? "is-closing" : "",
                     isMaximizeTransition ? "is-maximizing" : "",
                     "absolute top-0 left-0 min-w-[220px] min-h-[180px] flex flex-col outline-none",
-                    "border border-desk-border-strong rounded-desk",
-                    "bg-desk-panel-strong shadow-desk overflow-hidden will-change-[transform,opacity]",
+                    "overflow-hidden will-change-[transform,opacity]",
                 ]
                     .filter(Boolean)
                     .join(" ")}
@@ -207,7 +205,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                 }}
             >
                 <header
-                    className="desktop-ui__window-titlebar min-h-[34px] grid items-center gap-1.5 px-1 py-0.5 border-b border-desk-border bg-desk-panel cursor-move touch-none"
+                    className="desktop-ui__window-titlebar grid items-center gap-1.5 px-1 py-0.5 cursor-move touch-none"
                     onDoubleClick={() => {
                         if (!isClosing) maximizeWindow(window.id)
                     }}
@@ -238,14 +236,14 @@ export function WindowFrame({ window }: WindowFrameProps) {
                                 openWindowMenu(bounds.left, bounds.bottom + 4)
                             }}
                         >
-                            <FcMenu size={14} />
+                            <DesktopIconView icon="menu" size={14} variant="inline" />
                         </button>
                     </div>
-                    <div className="desktop-ui__window-title min-w-0 flex items-center justify-center gap-[7px] text-desk-text text-[13px]">
-                        <span>{window.icon}</span>
-                        <strong className="font-[650] overflow-hidden text-ellipsis whitespace-nowrap">
-                            {window.title}
-                        </strong>
+                    <div className="desktop-ui__window-title min-w-0 flex items-center gap-[7px]">
+                        <span className="desktop-ui__window-title-icon">
+                            <DesktopIconView icon={window.icon} fallback="app" size={16} variant="inline" />
+                        </span>
+                        <strong className="overflow-hidden text-ellipsis whitespace-nowrap">{window.title}</strong>
                     </div>
                     <div
                         className="desktop-ui__window-controls flex items-center gap-1"
@@ -260,7 +258,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                             onClick={() => snapWindow(window.id, "left")}
                             type="button"
                         >
-                            <FcPrevious size={15} />
+                            <DesktopIconView icon="chevron-left" size={15} variant="inline" />
                         </button>
                         <button
                             title="Snap right"
@@ -270,7 +268,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                             onClick={() => snapWindow(window.id, "right")}
                             type="button"
                         >
-                            <FcNext size={15} />
+                            <DesktopIconView icon="chevron-right" size={15} variant="inline" />
                         </button>
                         <button
                             title="Minimize"
@@ -280,7 +278,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                             onClick={() => minimizeWindow(window.id)}
                             type="button"
                         >
-                            <FcMinus size={15} />
+                            <DesktopIconView icon="minimize" size={15} variant="inline" />
                         </button>
                         <button
                             title="Maximize"
@@ -290,7 +288,11 @@ export function WindowFrame({ window }: WindowFrameProps) {
                             onClick={() => maximizeWindow(window.id)}
                             type="button"
                         >
-                            {window.isMaximized ? <VscChromeRestore size={15} /> : <VscChromeMaximize size={15} />}
+                            <DesktopIconView
+                                icon={window.isMaximized ? "restore" : "maximize"}
+                                size={15}
+                                variant="inline"
+                            />
                         </button>
                         <button
                             title="Close"
@@ -300,12 +302,12 @@ export function WindowFrame({ window }: WindowFrameProps) {
                             onClick={() => closeWindow(window.id)}
                             type="button"
                         >
-                            <VscChromeClose size={15} />
+                            <DesktopIconView icon="close" size={15} variant="inline" />
                         </button>
                     </div>
                 </header>
 
-                <div className="desktop-ui__window-body flex-1 min-h-0 overflow-auto overscroll-contain [-webkit-overflow-scrolling:touch] bg-desk-panel-strong">
+                <div className="desktop-ui__window-body flex-1 min-h-0 overflow-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
                     <AppComponent windowId={window.id} data={window.data} />
                 </div>
 
@@ -335,7 +337,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                             onPointerMove={moveResize}
                             onPointerUp={stopResize}
                         >
-                            <FcDownRight size={12} />
+                            <DesktopIconView icon="resize" size={12} variant="inline" />
                         </div>
                         <div
                             className="desktop-ui__resize-handle desktop-ui__resize-handle--sw"
