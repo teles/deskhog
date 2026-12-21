@@ -147,6 +147,21 @@
     --desktop-dock-shadow: var(--desktop-shadow-menu);
     --desktop-dock-radius: 10px;
 
+    /* Widgets: an inactive window without controls, unless a theme says otherwise */
+    --desktop-widget-cell: 148px;
+    --desktop-widget-gap: 14px;
+    --desktop-widget-zone-bottom: 88px;
+    --desktop-widget-bg: var(--desktop-window-body-bg);
+    --desktop-widget-border: var(--desktop-window-border);
+    --desktop-widget-radius: var(--desktop-radius);
+    --desktop-widget-padding: var(--desktop-window-padding);
+    --desktop-widget-shadow: var(--desktop-shadow-inactive);
+    --desktop-widget-titlebar-bg: var(--desktop-titlebar-bg-inactive);
+    --desktop-widget-titlebar-text: var(--desktop-titlebar-text-inactive);
+    --desktop-widget-titlebar-pattern: var(--desktop-titlebar-pattern-inactive);
+    --desktop-widget-titlebar-border: var(--desktop-titlebar-border);
+    --desktop-widget-titlebar-height: 24px;
+
     /* Mobile shell */
     --desktop-mobile-dock-radius: 22px;
     --desktop-mobile-label-shadow:
@@ -917,6 +932,8 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(5, minmax(74px, 1fr));
+    /* Dense, so a small widget after a medium one still pairs with the first small widget. */
+    grid-auto-flow: row dense;
     align-items: start;
     gap: 14px 10px;
     scroll-snap-align: center;
@@ -2163,6 +2180,138 @@
     :root[data-desktop-motion="full"] .desktop-ui__dock-item:focus-visible {
         transform: none;
     }
+}
+
+/* ─── Widgets ────────────────────────────────────────────────────────────────── */
+/* The desktop column: two cells wide, under the windows, scrolling when it runs out of height. */
+.desktop-ui__widgets {
+    position: absolute;
+    top: var(--desktop-widget-gap);
+    right: var(--desktop-widget-gap);
+    bottom: var(--desktop-widget-zone-bottom);
+    display: grid;
+    grid-template-columns: repeat(2, var(--desktop-widget-cell));
+    grid-auto-rows: var(--desktop-widget-cell);
+    grid-auto-flow: row dense;
+    align-content: start;
+    gap: var(--desktop-widget-gap);
+    overflow-y: auto;
+    scrollbar-width: none;
+    pointer-events: none;
+}
+
+.desktop-ui__widgets > .desktop-ui__widget {
+    pointer-events: auto;
+}
+
+.desktop-ui__widget {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    border-width: var(--desktop-border-width);
+    border-style: solid;
+    border-color: var(--desktop-widget-border);
+    border-radius: var(--desktop-widget-radius);
+    padding: var(--desktop-widget-padding);
+    background: var(--desktop-widget-bg);
+    box-shadow: var(--desktop-widget-shadow);
+    color: var(--desktop-text);
+    -webkit-backdrop-filter: var(--desktop-surface-blur);
+    backdrop-filter: var(--desktop-surface-blur);
+    user-select: text;
+}
+
+.desktop-ui__widget--medium {
+    grid-column: span 2;
+}
+
+.desktop-ui__widget--large {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+.desktop-ui__widget-titlebar {
+    min-height: var(--desktop-widget-titlebar-height);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px 0 8px;
+    border-bottom: var(--desktop-border-width) solid var(--desktop-widget-titlebar-border);
+    background: var(--desktop-widget-titlebar-pattern), var(--desktop-widget-titlebar-bg);
+    color: var(--desktop-widget-titlebar-text);
+    font-size: 12px;
+}
+
+.desktop-ui__widget-title {
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    padding: var(--desktop-title-padding);
+    background: var(--desktop-title-bg);
+}
+
+:root[data-desktop-title-align="center"] .desktop-ui__widget-title {
+    justify-self: center;
+}
+
+.desktop-ui__widget-title strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--desktop-font-display);
+    font-weight: var(--desktop-title-weight);
+}
+
+.desktop-ui__widget-action {
+    min-height: 20px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--desktop-radius-control);
+    background: var(--desktop-title-bg);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.desktop-ui__widget-action:hover {
+    background: var(--desktop-selection-bg);
+    color: var(--desktop-selection-text);
+}
+
+.desktop-ui__widget-action:focus-visible {
+    outline: 2px solid var(--desktop-focus-ring);
+    outline-offset: 1px;
+}
+
+.desktop-ui__widget-body {
+    min-height: 0;
+    overflow: auto;
+    padding: 10px;
+    font-size: 12.5px;
+    scrollbar-width: thin;
+}
+
+/* On the mobile launcher a widget cell is two icon cells wide and two tall. */
+.desktop-ui__mobile-launcher-page > .desktop-ui__widget {
+    align-self: stretch;
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+.desktop-ui__mobile-launcher-page > .desktop-ui__widget--medium {
+    grid-column: span 4;
+}
+
+.desktop-ui__mobile-launcher-page > .desktop-ui__widget--large {
+    grid-column: span 4;
+    grid-row: span 4;
 }
 
 /* ─── Option pickers ─────────────────────────────────────────────────────────── */

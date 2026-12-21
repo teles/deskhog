@@ -229,6 +229,39 @@ the visible children.
 The built-in File Explorer persists its last folder, search query, and selection
 under `settings.storageKey`.
 
+### Widgets
+
+Widgets are small pinned panels, like desk accessories: a title bar without
+window controls, an optional action, and your content. Pass them to the
+provider in display order:
+
+```tsx
+import { DesktopProvider, defineDesktopWidget } from "./desktop-ui"
+
+const projects = defineDesktopWidget({
+    id: "projects",
+    title: "Projects",
+    size: "large", // "small" (1×1, default) | "medium" (2×1) | "large" (2×2)
+    component: ProjectList,
+    action: { label: "About", onSelect: (desktop) => desktop.openApp("about") },
+    showOnMobile: false,
+})
+
+;<DesktopProvider apps={apps} widgets={[clock, projects]} />
+```
+
+`DesktopShell` shows them in a column on the right of the workspace, two cells
+wide and under the windows; it scrolls when it runs out of height. The mobile
+launcher puts the widgets with `showOnMobile` (the default) at the top of its
+first page, where a widget cell is two icon cells wide and two tall, so two
+small widgets cover the first two rows. Widgets that do not fit on the first
+page are left out on mobile.
+
+Widgets look like inactive windows in every theme. The `--desktop-widget-*`
+tokens (cell size, gap, background, border, title bar) default to the window
+tokens, and a theme may override them or restyle the `desktop-ui__widget*`
+slots. `DesktopWidgetFrame` renders one widget's chrome for custom layouts.
+
 ### Themes
 
 A theme is a complete visual style: colors, type, window chrome, icon
@@ -450,6 +483,7 @@ UI with the default query `(max-width: 720px), (pointer: coarse)`. Pass
 - `DesktopSurface`
 - open `WindowFrame` instances
 - `ActiveWindowsPanel`
+- `DesktopWidgets`, the widget column
 - `Dock` for pinned apps and currently open app windows
 - top menu bar with stateful nested menus
 - desktop, file, and window context menu targets
@@ -457,7 +491,7 @@ UI with the default query `(max-width: 720px), (pointer: coarse)`. Pass
 `MobileShell` renders the same provider state as:
 
 - fullscreen app windows
-- a mobile launcher with alphabetized desktop apps/files
+- a mobile launcher with widgets at the top and alphabetized desktop apps/files
 - swipeable launcher pages when the icon grid exceeds one screen
 - a pinned bottom dock for common apps/files
 - a bottom-sheet active windows switcher

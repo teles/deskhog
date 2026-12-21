@@ -5,11 +5,14 @@ export { MobileShell } from "./components/MobileShell"
 export { DesktopIconView } from "./components/DesktopIconView"
 export { DesktopThemePicker } from "./components/DesktopThemePicker"
 export { DesktopWallpaperPicker } from "./components/DesktopWallpaperPicker"
+export { DesktopWidgetFrame } from "./components/DesktopWidgetFrame"
+export { DesktopWidgets } from "./components/DesktopWidgets"
 export { ResponsiveDesktopShell } from "./components/ResponsiveDesktopShell"
 export {
     buildDesktopFileTree,
     defineDesktopApp,
     defineDesktopFile,
+    defineDesktopWidget,
     markdownToDesktopFile,
     parseFrontmatter,
 } from "./content"
@@ -63,6 +66,7 @@ export type { ResponsiveDesktopShellProps } from "./components/ResponsiveDesktop
 export type { DesktopIconViewProps } from "./components/DesktopIconView"
 export type { DesktopThemePickerProps } from "./components/DesktopThemePicker"
 export type { DesktopWallpaperPickerProps } from "./components/DesktopWallpaperPicker"
+export type { DesktopWidgetFrameProps } from "./components/DesktopWidgetFrame"
 export type { DesktopGlyphComponent, DesktopGlyphSet } from "./glyphs"
 export type { DesktopWallpaperOption } from "./wallpapers"
 export type { DesktopProviderProps } from "./DesktopProvider"
@@ -101,6 +105,10 @@ export type {
     DesktopSize,
     DesktopThemeDefinition,
     DesktopThemeLayout,
+    DesktopWidget,
+    DesktopWidgetAction,
+    DesktopWidgetProps,
+    DesktopWidgetSize,
     DesktopWallpaper,
     DesktopWallpaperDefinition,
     DesktopWindow,
@@ -108,5 +116,11 @@ export type {
     OpenWindowInput,
     ResolvedDesktopSettings,
 } from "./types"
-export type { DesktopAppDefinition, DesktopContentRegistry, DesktopFileDefinition, DesktopIconInput } from "./content"
+export type {
+    DesktopAppDefinition,
+    DesktopContentRegistry,
+    DesktopFileDefinition,
+    DesktopIconInput,
+    DesktopWidgetDefinition,
+} from "./content"
 export type { DesktopContextValue } from "./DesktopContext"

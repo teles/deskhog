@@ -20,6 +20,7 @@ import type {
     DesktopWindow,
     OpenWindowInput,
     ResolvedDesktopSettings,
+    DesktopWidget,
 } from "./types"
 import { findFile, normalizeFileTree, resolveFileSource } from "./fileTree"
 import { createWindowId, isTypingTarget } from "./utils"
@@ -54,6 +55,7 @@ const emptyFiles: DesktopFileInput[] = []
 const emptyFileViewers: DesktopFileViewerMap = {}
 const emptyFileViewerRegistry: DesktopFileViewerDefinition[] = []
 const emptyContextMenus: DesktopContextMenus = {}
+const emptyWidgets: DesktopWidget[] = []
 
 type PersistedWindowStatus = Exclude<DesktopWindow["status"], "closing">
 
@@ -180,6 +182,8 @@ export interface DesktopProviderProps {
     fileViewers?: DesktopFileViewerMap
     fileViewerRegistry?: DesktopFileViewerDefinition[]
     contextMenus?: DesktopContextMenus
+    /** Widgets for the desktop's widget column and the top of the mobile launcher, in display order. */
+    widgets?: DesktopWidget[]
     /** Themes visitors can choose from; the first is the default. Defaults to `[retroTheme]`. */
     themes?: DesktopThemeDefinition[]
     /** Wallpapers for themes that do not bring their own. Defaults to the built-in `desktopWallpapers`. */
@@ -197,6 +201,7 @@ export function DesktopProvider({
     fileViewers = emptyFileViewers,
     fileViewerRegistry = emptyFileViewerRegistry,
     contextMenus = emptyContextMenus,
+    widgets = emptyWidgets,
     themes = defaultThemes,
     wallpapers = desktopWallpapers,
     glyphs,
@@ -470,6 +475,7 @@ export function DesktopProvider({
             fileViewers,
             fileViewerRegistry,
             contextMenus,
+            widgets,
             settings: { ...resolvedSettings, wallpaper: appearance.wallpaper },
             ...appearance,
             wifiEnabled,
@@ -521,6 +527,7 @@ export function DesktopProvider({
             snapWindow,
             appearance,
             updateWindow,
+            widgets,
             windows,
         ]
     )

@@ -10,6 +10,7 @@ import type {
     DesktopFileViewerMap,
     DesktopWallpaper,
     DesktopWallpaperDefinition,
+    DesktopWidget,
     DesktopWindow,
     OpenWindowInput,
     ResolvedDesktopSettings,
@@ -21,6 +22,8 @@ export interface DesktopContextValue {
     fileViewers: DesktopFileViewerMap
     fileViewerRegistry: DesktopFileViewerDefinition[]
     contextMenus: DesktopContextMenus
+    /** Widgets in display order. */
+    widgets: DesktopWidget[]
     settings: ResolvedDesktopSettings
     /** Active theme id. */
     theme: string

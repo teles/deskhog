@@ -167,13 +167,39 @@
     }
 }
 
-/* Title in brackets, set into the top border. */
+/* Title in brackets, set into the top border. Widgets use tight brackets to fit their narrow title bars. */
 :root[data-desktop-theme="terminal"] .desktop-ui__window-title strong::before {
     content: "[ ";
 }
 
 :root[data-desktop-theme="terminal"] .desktop-ui__window-title strong::after {
     content: " ]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__widget-title strong::before,
+:root[data-desktop-theme="terminal"] .desktop-ui__widget-action::before {
+    content: "[";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__widget-title strong::after,
+:root[data-desktop-theme="terminal"] .desktop-ui__widget-action::after {
+    content: "]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__widget-titlebar {
+    font-size: 11px;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__widget-title {
+    padding: 0 2px;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__widget-action {
+    padding: 0 2px;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__widget-action:hover {
+    text-shadow: none;
 }
 
 :root[data-desktop-theme="terminal"] .desktop-ui__window-title-icon {

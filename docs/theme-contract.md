@@ -145,22 +145,25 @@ private helper tokens in its own block, such as `--desktop-bevel-*`. Groups:
 
 ### Chrome
 
-| Token                                                                                    | Use                                          |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `--desktop-taskbar-bg`, `-border`, `-height`, `-shadow`                                  | Menu bar                                     |
-| `--desktop-brand-border`, `-shadow`, `--desktop-brand-mark-bg`, `-shadow`, `-radius`     | Brand button and its mark                    |
-| `--desktop-button-bg`, `-bg-hover`, `-border`, `-shadow`, `-primary-bg`, `-primary-text` | `.desktop-ui__button` and icon buttons       |
-| `--desktop-button-border-pressed`, `-shadow-pressed`, `-pressed-offset`                  | Pressed buttons                              |
-| `--desktop-window-bg`, `-border`, `-body-bg`, `-padding`                                 | Window frame, content area, inner frame band |
-| `--desktop-menu-border`                                                                  | Menu and context menu frame                  |
-| `--desktop-titlebar-bg`, `-text`, `-bg-inactive`, `-text-inactive`                       | Title bar per focus state; may be gradients  |
-| `--desktop-titlebar-pattern`, `-pattern-inactive`                                        | Stripes or dither layered over the title bar |
-| `--desktop-titlebar-border`, `-height`                                                   | Title bar divider and height                 |
-| `--desktop-title-size`, `-weight`, `-bg`, `-padding`                                     | Title text, and the box behind it (1984)     |
-| `--desktop-control-size`, `-radius`, `-bg`, `-text`, `-border`, `-shadow`                | Window controls                              |
-| `--desktop-control-border-pressed`, `-shadow-pressed`                                    | Pressed window controls                      |
-| `--desktop-control-close-bg`, `-close-text`                                              | The close control                            |
-| `--desktop-dock-bg`, `-border`, `-shadow`, `-radius`                                     | Dock                                         |
+| Token                                                                                    | Use                                                 |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `--desktop-taskbar-bg`, `-border`, `-height`, `-shadow`                                  | Menu bar                                            |
+| `--desktop-brand-border`, `-shadow`, `--desktop-brand-mark-bg`, `-shadow`, `-radius`     | Brand button and its mark                           |
+| `--desktop-button-bg`, `-bg-hover`, `-border`, `-shadow`, `-primary-bg`, `-primary-text` | `.desktop-ui__button` and icon buttons              |
+| `--desktop-button-border-pressed`, `-shadow-pressed`, `-pressed-offset`                  | Pressed buttons                                     |
+| `--desktop-window-bg`, `-border`, `-body-bg`, `-padding`                                 | Window frame, content area, inner frame band        |
+| `--desktop-menu-border`                                                                  | Menu and context menu frame                         |
+| `--desktop-titlebar-bg`, `-text`, `-bg-inactive`, `-text-inactive`                       | Title bar per focus state; may be gradients         |
+| `--desktop-titlebar-pattern`, `-pattern-inactive`                                        | Stripes or dither layered over the title bar        |
+| `--desktop-titlebar-border`, `-height`                                                   | Title bar divider and height                        |
+| `--desktop-title-size`, `-weight`, `-bg`, `-padding`                                     | Title text, and the box behind it (1984)            |
+| `--desktop-control-size`, `-radius`, `-bg`, `-text`, `-border`, `-shadow`                | Window controls                                     |
+| `--desktop-control-border-pressed`, `-shadow-pressed`                                    | Pressed window controls                             |
+| `--desktop-control-close-bg`, `-close-text`                                              | The close control                                   |
+| `--desktop-dock-bg`, `-border`, `-shadow`, `-radius`                                     | Dock                                                |
+| `--desktop-widget-cell`, `-gap`, `-zone-bottom`                                          | Widget grid: cell size, gap, dock clearance         |
+| `--desktop-widget-bg`, `-border`, `-radius`, `-padding`, `-shadow`                       | Widget frame; defaults to the window's              |
+| `--desktop-widget-titlebar-bg`, `-text`, `-pattern`, `-border`, `-height`                | Widget title bar; defaults to the inactive window's |
 
 ### Icons and mobile
 
@@ -183,20 +186,20 @@ private helper tokens in its own block, such as `--desktop-bevel-*`. Groups:
 Theme stylesheets may target only these stable class names and data attributes. Anything else is internal
 and may change without notice.
 
-| Slot               | Selector                                                                                                                                 |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Shell root         | `.desktop-ui`, `.desktop-ui--mobile`, `.desktop-ui--wallpaper-<id>`                                                                      |
-| Menu bar (top)     | `.desktop-ui__taskbar`, `.desktop-ui__brand`, `.desktop-ui__menu-trigger`, `.desktop-ui__menu-items`, `.desktop-ui__menu-item`           |
-| Window             | `.desktop-ui__window`, `.is-maximized`, `.is-focused`, `.desktop-ui__window-body`                                                        |
-| Title bar          | `.desktop-ui__window-titlebar`, `.desktop-ui__window-title`, `.desktop-ui__window-menu`                                                  |
-| Window controls    | `.desktop-ui__window-controls`, `[data-control="snap-left" \| "snap-right" \| "minimize" \| "maximize" \| "restore" \| "close"]`         |
-| Desktop icon       | `.desktop-ui__desktop-icon`, `.desktop-ui__desktop-icon-glyph`, `.desktop-ui__desktop-icon-label`, `.is-selected`                        |
-| Icons              | `.desktop-ui__icon`, `.desktop-ui__icon--tile`, `.desktop-ui__icon--inline`, `[data-glyph]`                                              |
-| Dock               | `.desktop-ui__dock`, `.desktop-ui__dock-item`, `.is-open`, `.is-active`                                                                  |
-| Buttons and fields | `.desktop-ui__button`, `.desktop-ui__icon-button`, `.desktop-ui__field`                                                                  |
-| Pickers            | `.desktop-ui__option-grid`, `.desktop-ui__option`, `[aria-checked]`, `.desktop-ui__option-preview`, `-eyebrow`, `-label`, `-description` |
-| Mobile             | `.desktop-ui__mobile-launcher`, `.desktop-ui__mobile-dock`, `.desktop-ui__mobile-window`                                                 |
-| Widget (planned)   | `.desktop-ui__widget`, `.desktop-ui__widget-titlebar`                                                                                    |
+| Slot               | Selector                                                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell root         | `.desktop-ui`, `.desktop-ui--mobile`, `.desktop-ui--wallpaper-<id>`                                                                           |
+| Menu bar (top)     | `.desktop-ui__taskbar`, `.desktop-ui__brand`, `.desktop-ui__menu-trigger`, `.desktop-ui__menu-items`, `.desktop-ui__menu-item`                |
+| Window             | `.desktop-ui__window`, `.is-maximized`, `.is-focused`, `.desktop-ui__window-body`                                                             |
+| Title bar          | `.desktop-ui__window-titlebar`, `.desktop-ui__window-title`, `.desktop-ui__window-menu`                                                       |
+| Window controls    | `.desktop-ui__window-controls`, `[data-control="snap-left" \| "snap-right" \| "minimize" \| "maximize" \| "restore" \| "close"]`              |
+| Desktop icon       | `.desktop-ui__desktop-icon`, `.desktop-ui__desktop-icon-glyph`, `.desktop-ui__desktop-icon-label`, `.is-selected`                             |
+| Icons              | `.desktop-ui__icon`, `.desktop-ui__icon--tile`, `.desktop-ui__icon--inline`, `[data-glyph]`                                                   |
+| Dock               | `.desktop-ui__dock`, `.desktop-ui__dock-item`, `.is-open`, `.is-active`                                                                       |
+| Buttons and fields | `.desktop-ui__button`, `.desktop-ui__icon-button`, `.desktop-ui__field`                                                                       |
+| Pickers            | `.desktop-ui__option-grid`, `.desktop-ui__option`, `[aria-checked]`, `.desktop-ui__option-preview`, `-eyebrow`, `-label`, `-description`      |
+| Mobile             | `.desktop-ui__mobile-launcher`, `.desktop-ui__mobile-dock`, `.desktop-ui__mobile-window`                                                      |
+| Widgets            | `.desktop-ui__widgets`, `.desktop-ui__widget`, `--small`, `--medium`, `--large`, `.desktop-ui__widget-titlebar`, `-title`, `-action`, `-body` |
 
 Window controls render a glyph that theme CSS may hide; 1-bit shows it only on hover, and Terminal replaces
 it with bracketed text such as `[x]`. Controls keep their accessible names in every theme, and no theme

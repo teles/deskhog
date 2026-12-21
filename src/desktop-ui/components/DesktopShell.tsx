@@ -1,5 +1,6 @@
 import { ActiveWindowsPanel } from "./ActiveWindowsPanel"
 import { DesktopSurface } from "./DesktopSurface"
+import { DesktopWidgets } from "./DesktopWidgets"
 import { Dock } from "./Dock"
 import { Taskbar } from "./Taskbar"
 import { WindowFrame } from "./WindowFrame"
@@ -18,6 +19,7 @@ export function DesktopShell() {
             <Taskbar />
             <main className="desktop-ui__workspace relative flex-1 min-h-0 overflow-hidden" ref={workspaceRef}>
                 <DesktopSurface />
+                <DesktopWidgets />
                 {windows.map((window) => (
                     <WindowFrame key={window.id} window={window} />
                 ))}

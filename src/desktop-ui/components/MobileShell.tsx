@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState, type UIEvent } from "react"
 import { LuBatteryFull, LuSignalHigh, LuWifi, LuWifiOff } from "react-icons/lu"
 import { useDesktop } from "../DesktopContext"
 import { getDesktopItems, getDockItems } from "../desktopItems"
-import type { DesktopApp, DesktopDockEntry, DesktopFile, DesktopItem, DesktopWindow } from "../types"
+import { paginateMobileLauncher } from "../mobileLauncher"
+import type { DesktopApp, DesktopDockEntry, DesktopFile, DesktopItem, DesktopWidget, DesktopWindow } from "../types"
 import { useFullscreen } from "../useFullscreen"
 import { useWallpaperStyle } from "../useWallpaperStyle"
 import { DesktopIconView } from "./DesktopIconView"
-
-const mobileLauncherPageSize = 20
+import { DesktopWidgetFrame } from "./DesktopWidgetFrame"
 
 function activeWindows(windows: DesktopWindow[]) {
     return windows.filter((window) => window.status !== "closing")
@@ -29,14 +29,6 @@ function sortMobileItems(items: MobileLauncherItem[]) {
     return [...items].sort((left, right) =>
         left.label.localeCompare(right.label, undefined, { numeric: true, sensitivity: "base" })
     )
-}
-
-function chunkItems<T>(items: T[], size: number): T[][] {
-    const chunks: T[][] = []
-    for (let index = 0; index < items.length; index += size) {
-        chunks.push(items.slice(index, index + size))
-    }
-    return chunks
 }
 
 function isWindowDataRecord(data: unknown): data is Record<string, unknown> {
@@ -210,6 +202,7 @@ export function MobileShell() {
         setActiveWindowsPanelOpen,
         settings,
         wallpaper,
+        widgets,
         windows,
         workspaceRef,
     } = useDesktop()
@@ -253,6 +246,7 @@ export function MobileShell() {
                         items={items}
                         openWindows={openWindows}
                         title={settings.title}
+                        widgets={widgets}
                         onOpenItem={openItem}
                         onOpenWindows={() => setActiveWindowsPanelOpen(true)}
                     />
@@ -277,6 +271,7 @@ interface MobileLauncherProps {
     items: DesktopItem[]
     openWindows: DesktopWindow[]
     title: string
+    widgets: DesktopWidget[]
     onOpenItem: (item: DesktopItem) => void
     onOpenWindows: () => void
 }
@@ -291,6 +286,7 @@ function MobileLauncher({
     onOpenWindows,
     openWindows,
     title,
+    widgets,
 }: MobileLauncherProps) {
     const [activePageIndex, setActivePageIndex] = useState(0)
     const [searchQuery, setSearchQuery] = useState("")
@@ -305,7 +301,7 @@ function MobileLauncher({
         if (!trimmedSearch) return launcherItems
         return launcherItems.filter((item) => item.label.toLowerCase().includes(trimmedSearch))
     }, [launcherItems, trimmedSearch])
-    const pages = useMemo(() => chunkItems(launcherItems, mobileLauncherPageSize), [launcherItems])
+    const pages = useMemo(() => paginateMobileLauncher(launcherItems, widgets), [launcherItems, widgets])
     const isSearching = trimmedSearch.length > 0
 
     const handleCarouselScroll = (event: UIEvent<HTMLDivElement>) => {
@@ -394,7 +390,10 @@ function MobileLauncher({
                             role="group"
                             aria-label={`Launcher page ${pageIndex + 1} of ${pages.length}`}
                         >
-                            {page.map((item) => (
+                            {page.widgets.map((widget) => (
+                                <DesktopWidgetFrame key={widget.id} widget={widget} />
+                            ))}
+                            {page.items.map((item) => (
                                 <MobileLauncherIcon
                                     badgeCount={countItemWindows(openWindows, item)}
                                     isActive={windowMatchesItem(focusedWindow, item)}

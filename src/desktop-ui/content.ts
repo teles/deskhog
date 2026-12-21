@@ -1,4 +1,4 @@
-import type { DesktopApp, DesktopFileInput, DesktopFileKind, DesktopIcon } from "./types"
+import type { DesktopApp, DesktopFileInput, DesktopFileKind, DesktopIcon, DesktopWidget } from "./types"
 
 /** @deprecated Use `DesktopIcon`. */
 export type DesktopIconInput = DesktopIcon
@@ -15,6 +15,10 @@ export interface DesktopFileDefinition extends Omit<DesktopFileInput, "children"
     order?: number
 }
 
+export interface DesktopWidgetDefinition extends DesktopWidget {
+    order?: number
+}
+
 export interface DesktopContentRegistry {
     apps: DesktopAppDefinition[]
     files: DesktopFileDefinition[]
@@ -26,6 +30,10 @@ export function defineDesktopApp<TData>(app: DesktopAppDefinition<TData>): Deskt
 
 export function defineDesktopFile(file: DesktopFileDefinition): DesktopFileDefinition {
     return file
+}
+
+export function defineDesktopWidget(widget: DesktopWidgetDefinition): DesktopWidgetDefinition {
+    return widget
 }
 
 export interface ParsedFrontmatter {

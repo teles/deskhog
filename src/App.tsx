@@ -1,5 +1,11 @@
 import { DesktopProvider, ResponsiveDesktopShell, desktopThemes } from "./desktop-ui"
-import { desktopApps, desktopContextMenus, desktopFiles, desktopFileViewers } from "./desktop-content/registry"
+import {
+    desktopApps,
+    desktopContextMenus,
+    desktopFiles,
+    desktopFileViewers,
+    desktopWidgets,
+} from "./desktop-content/registry"
 import { desktopSettings } from "./desktop-content/settings"
 
 export default function App() {
@@ -11,6 +17,7 @@ export default function App() {
             files={desktopFiles}
             settings={desktopSettings}
             themes={desktopThemes}
+            widgets={desktopWidgets}
         >
             <ResponsiveDesktopShell />
         </DesktopProvider>

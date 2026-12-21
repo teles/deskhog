@@ -152,6 +152,36 @@ export function defineApp<TData>(app: DesktopApp<TData>): DesktopApp {
     return app as DesktopApp
 }
 
+/** Widget size in cells of the widget grid: small is 1×1, medium 2×1, and large 2×2. */
+export type DesktopWidgetSize = "small" | "medium" | "large"
+
+export interface DesktopWidgetProps {
+    widgetId: string
+}
+
+/** A button in the widget's title bar, such as "Open" for the related app. */
+export interface DesktopWidgetAction {
+    label: string
+    onSelect: (desktop: DesktopContextMenuApi) => void
+}
+
+/**
+ * A small pinned panel, like a desk accessory: a title bar without window controls and a content area. The
+ * desktop shows widgets in a column on the right, under the windows; the mobile launcher puts them at the top
+ * of its first page, where one widget cell is two icon cells wide and two tall.
+ */
+export interface DesktopWidget {
+    id: string
+    title: string
+    icon?: DesktopIcon
+    /** Defaults to `"small"`. */
+    size?: DesktopWidgetSize
+    component: ComponentType<DesktopWidgetProps>
+    action?: DesktopWidgetAction
+    /** Show the widget on the mobile launcher. Defaults to `true`. */
+    showOnMobile?: boolean
+}
+
 export interface DesktopPoint {
     x: number
     y: number
