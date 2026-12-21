@@ -233,13 +233,15 @@ under `settings.storageKey`.
 
 A theme is a complete visual style: colors, type, window chrome, icon
 treatment, wallpapers, and a few layout options. Themes never change content or
-behavior. The library ships three:
+behavior. The library ships five:
 
 | Theme | Export        | Era  | Color schemes | Look                                          |
 | ----- | ------------- | ---- | ------------- | --------------------------------------------- |
 | Retro | `retroTheme`  |      | light, dark   | Cream paper, ink outlines, hard shadows       |
-| 1984  | `bitmapTheme` | 1984 | light         | One-bit black and white, dithered and striped |
+| 1-bit | `bitmapTheme` | 1984 | light         | One-bit black and white, dithered and striped |
+| Bevel | `bevelTheme`  | 1995 | light         | Raised and sunken bevels in sixteen colors    |
 | Aero  | `aeroTheme`   | 2007 | light         | Glass, gloss, and blue skies                  |
+| Flat  | `flatTheme`   | 2013 | light, dark   | Solid color blocks, no shadows, type first    |
 
 Retro is the default. Register the themes visitors can choose from; the first
 one is used on the first visit unless `settings.initialTheme` names another:
@@ -310,7 +312,8 @@ use the `--desktop-*` tokens, so they follow the color scheme automatically.
 
 The built-in list is exported as `desktopWallpapers`; its first entry, Hills,
 is an illustrated landscape that follows the color scheme. A theme may bring
-its own list (`bitmapWallpapers`, `aeroWallpapers`); themes without one use the
+its own list (`bitmapWallpapers`, `bevelWallpapers`, `aeroWallpapers`,
+`flatWallpapers`); themes without one use the
 provider's `wallpapers`. Pass `wallpapers` to the provider to replace the
 built-ins, or spread them to extend the list. Set the first-visit wallpaper with
 `settings.wallpaper`; a theme that does not offer that id starts on its first

@@ -1,7 +1,7 @@
 # Theme contract
 
-Status: phases 1 (groundwork) and 2 (theme engine, Retro, 1984, Aero) implemented; phases 3 and 4 are
-proposals.
+Status: phases 1 (groundwork), 2 (theme engine, Retro, 1-bit, Aero), and 3 (Bevel, Flat) implemented;
+phase 4 is a proposal.
 
 This document defines what a desktop theme may change, what it may not, and how icons, wallpapers, and
 theme selection work. Each theme evokes an era of desktop computing.
@@ -52,7 +52,7 @@ stylesheet (everything it looks like).
 
 ```ts
 interface DesktopThemeDefinition {
-    id: string // "retro", "bitmap", "aero"; used in data-desktop-theme and storage
+    id: string // "retro", "bitmap", "bevel", "aero", "flat"; used in data-desktop-theme and storage
     label: string // shown in pickers and menus
     description?: string
     era?: string // "1984"; shown on the timeline, used to sort it
@@ -106,7 +106,9 @@ enforces the scoping rules.
 ## Tokens
 
 Token names use the `--desktop-*` prefix. Component rules may not contain raw colors; only token blocks
-may. Groups:
+may. Border colors are applied with longhands, so a border token may list one color per side
+(`top right bottom left`); bevels use this with inset shadows for the inner edge. A theme may also define
+private helper tokens in its own block, such as `--desktop-bevel-*`. Groups:
 
 ### Type and palette
 
@@ -130,7 +132,7 @@ may. Groups:
 
 | Token                                                                        | Use                                             |
 | ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| `--desktop-border-width`                                                     | Frame width: 2px retro, 1px 1984 and Aero       |
+| `--desktop-border-width`                                                     | Frame width: 2px retro, 1px elsewhere           |
 | `--desktop-radius`                                                           | Windows                                         |
 | `--desktop-radius-control`, `--desktop-radius-menu`, `--desktop-radius-pill` | Buttons, menus, pill fields                     |
 | `--desktop-shadow-color`                                                     | Base for hard shadows                           |
@@ -143,31 +145,36 @@ may. Groups:
 
 | Token                                                                                    | Use                                          |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `--desktop-taskbar-bg`, `-border`, `-height`                                             | Menu bar                                     |
+| `--desktop-taskbar-bg`, `-border`, `-height`, `-shadow`                                  | Menu bar                                     |
 | `--desktop-brand-border`, `-shadow`, `--desktop-brand-mark-bg`, `-shadow`, `-radius`     | Brand button and its mark                    |
 | `--desktop-button-bg`, `-bg-hover`, `-border`, `-shadow`, `-primary-bg`, `-primary-text` | `.desktop-ui__button` and icon buttons       |
-| `--desktop-window-bg`, `-border`, `-body-bg`                                             | Window frame and content area                |
+| `--desktop-button-border-pressed`, `-shadow-pressed`, `-pressed-offset`                  | Pressed buttons                              |
+| `--desktop-window-bg`, `-border`, `-body-bg`, `-padding`                                 | Window frame, content area, inner frame band |
+| `--desktop-menu-border`                                                                  | Menu and context menu frame                  |
 | `--desktop-titlebar-bg`, `-text`, `-bg-inactive`, `-text-inactive`                       | Title bar per focus state; may be gradients  |
 | `--desktop-titlebar-pattern`, `-pattern-inactive`                                        | Stripes or dither layered over the title bar |
 | `--desktop-titlebar-border`, `-height`                                                   | Title bar divider and height                 |
 | `--desktop-title-size`, `-weight`, `-bg`, `-padding`                                     | Title text, and the box behind it (1984)     |
-| `--desktop-control-size`, `-radius`, `-bg`, `-text`, `-border`                           | Window controls                              |
+| `--desktop-control-size`, `-radius`, `-bg`, `-text`, `-border`, `-shadow`                | Window controls                              |
+| `--desktop-control-border-pressed`, `-shadow-pressed`                                    | Pressed window controls                      |
 | `--desktop-control-close-bg`, `-close-text`                                              | The close control                            |
 | `--desktop-dock-bg`, `-border`, `-shadow`, `-radius`                                     | Dock                                         |
 
 ### Icons and mobile
 
-| Token                                                                                  | Use                                                  |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `--desktop-icon-color`                                                                 | Fallback item color; each icon sets its own          |
-| `--desktop-icon-app`, `-folder`, `-document`, `-media`, `-link`                        | Default colors for built-in apps and file kinds      |
-| `--desktop-icon-ink`, `--desktop-icon-stroke`                                          | Glyph and outline color; glyph stroke width          |
-| `--desktop-icon-tile-radius`, `--desktop-icon-tile-shadow`                             | Tile shape                                           |
-| `--desktop-gloss-light`, `--desktop-gloss-dark`                                        | Highlight and shade mixed into glossy and flat tiles |
-| `--desktop-icon-label-bg`, `-text`, `-bg-selected`, `-text-selected`, `-radius`        | Desktop icon labels                                  |
-| `--desktop-mobile-icon-*`, `--desktop-mobile-*-shadow`, `--desktop-mobile-dock-radius` | Mobile launcher, dock, search, sheets                |
-| `--desktop-illustration-warm`, `-leaf`, `-wood`                                        | Offline viewer illustration                          |
-| `--desktop-wallpaper-image-<id>`                                                       | Image URLs used by the built-in photo wallpapers     |
+| Token                                                                                  | Use                                                    |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `--desktop-icon-color`                                                                 | Fallback item color; each icon sets its own            |
+| `--desktop-icon-app`, `-folder`, `-document`, `-media`, `-link`                        | Default colors for built-in apps and file kinds        |
+| `--desktop-icon-ink`, `--desktop-icon-stroke`                                          | Glyph and outline color; glyph stroke width            |
+| `--desktop-icon-tile-radius`, `--desktop-icon-tile-shadow`                             | Tile shape                                             |
+| `--desktop-icon-pixel-tint`                                                            | Share of the item color in `pixel` tiles: 0% is 1-bit  |
+| `--desktop-gloss-light`, `--desktop-gloss-dark`                                        | Highlight and shade mixed into glossy and flat tiles   |
+| `--desktop-icon-label-bg`, `-text`, `-bg-selected`, `-text-selected`, `-radius`        | Desktop icon labels                                    |
+| `--desktop-mobile-icon-*`, `--desktop-mobile-*-shadow`, `--desktop-mobile-dock-radius` | Mobile launcher, dock, search, sheets                  |
+| `--desktop-mobile-label-shadow`                                                        | Mobile launcher labels, which use the icon label color |
+| `--desktop-illustration-warm`, `-leaf`, `-wood`                                        | Offline viewer illustration                            |
+| `--desktop-wallpaper-image-<id>`                                                       | Image URLs used by the built-in photo wallpapers       |
 
 ## Stylable slots
 
@@ -219,13 +226,13 @@ one; a `glyphs` override already replaces a glyph everywhere.
 
 The library implements a closed set of treatments in CSS, keyed on `data-desktop-icons`.
 
-| Treatment      | Look                                                    | Color handling            | Used by            |
-| -------------- | ------------------------------------------------------- | ------------------------- | ------------------ |
-| `outline-tile` | Ink glyph on a tile with an ink outline and hard shadow | Item color fills the tile | Retro (default)    |
-| `pixel`        | Black glyph on a white square, crisp edges, square caps | Ignored                   | 1984               |
-| `glossy`       | White glyph on a round gradient body with a highlight   | Item color is the base    | Aero               |
-| `flat-tile`    | White glyph on a solid tile                             | Item color fills the tile | Flat (phase 3)     |
-| `phosphor`     | Glyph in the accent color with a glow                   | Ignored                   | Terminal (phase 4) |
+| Treatment      | Look                                                    | Color handling                        | Used by            |
+| -------------- | ------------------------------------------------------- | ------------------------------------- | ------------------ |
+| `outline-tile` | Ink glyph on a tile with an ink outline and hard shadow | Item color fills the tile             | Retro (default)    |
+| `pixel`        | Ink glyph on a square tile, crisp edges, square caps    | Tinted by `--desktop-icon-pixel-tint` | 1-bit (0%), Bevel  |
+| `glossy`       | White glyph on a round gradient body with a highlight   | Item color is the base                | Aero               |
+| `flat-tile`    | White glyph on a solid tile                             | Item color fills the tile             | Flat               |
+| `phosphor`     | Glyph in the accent color with a glow                   | Ignored                               | Terminal (phase 4) |
 
 ## Wallpapers
 
@@ -280,17 +287,17 @@ Every theme, in every color scheme it supports, must pass:
 
 ## Themes
 
-| Theme (id)      | Era          | Schemes     | Treatment      | Layout                                      | Status  | Notes                                                           |
-| --------------- | ------------ | ----------- | -------------- | ------------------------------------------- | ------- | --------------------------------------------------------------- |
-| Retro (`retro`) | none         | light, dark | `outline-tile` | left titles, floating dock                  | Phase 2 | Library default. Cream paper, ink outlines, hard offset shadows |
-| 1984 (`bitmap`) | 1984         | light       | `pixel`        | center titles, full-width dock, motion none | Phase 2 | 1-bit, dithered wallpapers, striped title bars                  |
-| Aero (`aero`)   | 2007         | light       | `glossy`       | left titles, floating dock, motion full     | Phase 2 | Glass with blur, glossy pills, sky and meadow wallpaper         |
-| 1995            | 1995         | light       | `pixel`        | left titles, full-width dock                | Phase 3 | Bevels via inset shadows; plum desktop, brick-red title bars    |
-| Flat            | 2013         | light, dark | `flat-tile`    | left titles, full-width dock                | Phase 3 | Solid color blocks; widgets read as tiles                       |
-| Terminal        | none, hidden | dark        | `phosphor`     | left titles, full-width dock, motion none   | Phase 4 | Easter egg, unlocked from the Terminal app                      |
+| Theme (id)       | Era          | Schemes     | Treatment      | Layout                                      | Status  | Notes                                                                        |
+| ---------------- | ------------ | ----------- | -------------- | ------------------------------------------- | ------- | ---------------------------------------------------------------------------- |
+| Retro (`retro`)  | none         | light, dark | `outline-tile` | left titles, floating dock                  | Phase 2 | Library default. Cream paper, ink outlines, hard offset shadows              |
+| 1-bit (`bitmap`) | 1984         | light       | `pixel`        | center titles, full-width dock, motion none | Phase 2 | 1-bit, dithered wallpapers, striped title bars                               |
+| Bevel (`bevel`)  | 1995         | light       | `pixel` (78%)  | left titles, full-width dock, motion none   | Phase 3 | Raised and sunken bevels; plum desktop, brick-red title bars, mustard accent |
+| Aero (`aero`)    | 2007         | light       | `glossy`       | left titles, floating dock, motion full     | Phase 2 | Glass with blur, glossy pills, sky and meadow wallpaper                      |
+| Flat (`flat`)    | 2013         | light, dark | `flat-tile`    | left titles, full-width dock                | Phase 3 | Solid color blocks, square corners, no shadows; cobalt wallpapers            |
+| Terminal         | none, hidden | dark        | `phosphor`     | left titles, full-width dock, motion none   | Phase 4 | Easter egg, unlocked from the Terminal app                                   |
 
-The 1984 theme's id is `bitmap` because CSS ids and storage values read better as words; its label and
-era are "1984". Design references are the Stitch projects named "Teles OS – Retro", "Teles OS – 1984
+Ids and labels are words and the era is the year, so the timeline reads "1984 · 1-bit", "1995 · Bevel",
+and so on; the Terminal accepts either. Design references are the Stitch projects named "Teles OS – Retro", "Teles OS – 1984
 1-bit", "Teles OS – 1995 Bevel", "Teles OS – Frutiger Aero", "Teles OS – 2013 Flat", and "Teles OS –
 Terminal".
 
@@ -298,16 +305,16 @@ Terminal".
 
 1. **Groundwork, no visual change.** Done. Light/dark renamed to color scheme, raw colors moved into tokens, wallpapers became data (fixing Grid, Solid, and Midnight in the dark scheme), `is-focused`, `data-control`, `desktop-ui__field`, and `settings.mobileDock`.
 2. **Theme engine and the first three themes.** Done. `DesktopThemeDefinition` and the `themes` prop, theme stylesheets, layout attributes, per-theme wallpapers and persistence, the glyph registry with `DesktopIconView` and five treatments, shared appearance menus, and the Appearance section in the demo Settings app. Retro became the library default, with a new illustrated "Hills" wallpaper. Window, title bar, taskbar, and dock styles moved from Tailwind utilities in components to token-driven CSS.
-3. **1995 and Flat.** Mostly tokens and wallpapers.
+3. **1995 and Flat.** Done. Two stylesheets and two wallpaper sets, plus base support they needed: per-side border colors, pressed states for buttons and window controls, a window frame band, a menu bar shadow, tinted `pixel` tiles, and mobile labels that follow the icon label tokens.
 4. **Terminal and sharing.** Hidden theme, Terminal unlock, `DesktopThemePicker`, URL parameter.
 
 ## Decisions
 
 - **Naming:** the light/dark API is `colorScheme`; `theme` names the visual style.
-- **Where themes live:** inside the library (`retroTheme`, `bitmapTheme`, `aeroTheme`, `desktopThemes`); an app opts in by passing them to `themes`. Their stylesheets ship in `styles.css` and stay inert until selected.
+- **Where themes live:** inside the library (`retroTheme`, `bitmapTheme`, `bevelTheme`, `aeroTheme`, `flatTheme`, `desktopThemes`); an app opts in by passing them to `themes`. Their stylesheets ship in `styles.css` and stay inert until selected.
 - **Library default:** Retro.
 - **Tokens in CSS, metadata in TypeScript:** see "Theme stylesheet".
-- **Fonts:** themes name font stacks but the library loads no fonts. 1984 asks for Chicago-style fonts and falls back to Geneva, Monaco, and monospace; an app can load a pixel font to complete the look.
+- **Fonts:** themes name font stacks but the library loads no fonts. 1-bit asks for Chicago-style fonts and falls back to Geneva, Monaco, and monospace, and Bevel uses Tahoma or Verdana; an app can load a pixel font to complete the look.
 
 ## Open decisions
 

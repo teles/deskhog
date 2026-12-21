@@ -1,16 +1,19 @@
 import type { DesktopWallpaperDefinition } from "../types"
 import { svgDataUrl } from "../wallpapers"
 
-/** A repeating one-bit pattern: `rows` are strings of "#" (black) and "." (white) pixels. */
-function bitmapPattern(rows: string[]) {
+/**
+ * A repeating two-color pixel pattern: `rows` are strings of "#" (ink) and "." (paper) pixels. Defaults to
+ * one-bit black and white.
+ */
+function pixelPattern(rows: string[], ink = "#000000", paper = "#ffffff") {
     const pixels = rows.flatMap((row, y) =>
         [...row].flatMap((cell, x) => (cell === "#" ? [`<rect x="${x}" y="${y}" width="1" height="1"/>`] : []))
     )
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${rows[0].length}" height="${rows.length}" shape-rendering="crispEdges">
-        <rect width="100%" height="100%" fill="#ffffff"/>
-        <g fill="#000000">${pixels.join("")}</g>
+        <rect width="100%" height="100%" fill="${paper}"/>
+        <g fill="${ink}">${pixels.join("")}</g>
     </svg>`
-    return `${svgDataUrl(svg)} 0 0 / ${rows[0].length}px ${rows.length}px repeat, #ffffff`
+    return `${svgDataUrl(svg)} 0 0 / ${rows[0].length}px ${rows.length}px repeat, ${paper}`
 }
 
 export const bitmapWallpapers: DesktopWallpaperDefinition[] = [
@@ -18,19 +21,19 @@ export const bitmapWallpapers: DesktopWallpaperDefinition[] = [
         id: "dots",
         label: "Dots",
         description: "Sparse dither.",
-        background: bitmapPattern(["#...", "....", "..#.", "...."]),
+        background: pixelPattern(["#...", "....", "..#.", "...."]),
     },
     {
         id: "gray",
         label: "Gray",
         description: "Fifty percent dither.",
-        background: bitmapPattern(["#.", ".#"]),
+        background: pixelPattern(["#.", ".#"]),
     },
     {
         id: "weave",
         label: "Weave",
         description: "Woven diagonal pattern.",
-        background: bitmapPattern(["#...#...", ".#.#.#.#", "..#...#.", ".#.#.#.#"]),
+        background: pixelPattern(["#...#...", ".#.#.#.#", "..#...#.", ".#.#.#.#"]),
     },
     {
         id: "paper",
@@ -100,5 +103,73 @@ export const aeroWallpapers: DesktopWallpaperDefinition[] = [
         label: "Sky",
         description: "Clear gradient sky.",
         background: "linear-gradient(180deg, #1c6fd0 0%, #6ab9f0 55%, #d2efff 100%)",
+    },
+]
+
+export const bevelWallpapers: DesktopWallpaperDefinition[] = [
+    {
+        id: "plum-weave",
+        label: "Plum weave",
+        description: "Deep plum with a two-color dither.",
+        background: pixelPattern(["#...", "..#.", ".#..", "...#"], "#3b1c37", "#4a2545"),
+    },
+    {
+        id: "plum",
+        label: "Plum",
+        description: "Solid deep plum.",
+        background: "#4a2545",
+    },
+    {
+        id: "harbor",
+        label: "Harbor",
+        description: "Solid night blue.",
+        background: "#1f2a44",
+    },
+    {
+        id: "olive",
+        label: "Olive",
+        description: "Olive with a sparse dither.",
+        background: pixelPattern(["#...", "....", "..#.", "...."], "#3f3d22", "#4b4a2a"),
+    },
+]
+
+function facets(colors: { base: string; light: string; dark: string }) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+        <rect width="240" height="240" fill="${colors.base}"/>
+        <path d="M0 0H120L0 120Z" fill="${colors.light}"/>
+        <path d="M240 120V240H120Z" fill="${colors.light}"/>
+        <path d="M120 0H240V120Z" fill="${colors.dark}"/>
+        <path d="M0 240V120L120 240Z" fill="${colors.dark}"/>
+    </svg>`
+    return `${svgDataUrl(svg)} 0 0 / 240px 240px repeat, ${colors.base}`
+}
+
+export const flatWallpapers: DesktopWallpaperDefinition[] = [
+    {
+        id: "cobalt",
+        label: "Cobalt",
+        description: "Solid cobalt blue.",
+        background: { light: "#1f5fbf", dark: "#0f2f5f" },
+    },
+    {
+        id: "facets",
+        label: "Facets",
+        description: "Cobalt triangles.",
+        background: {
+            light: facets({ base: "#1f5fbf", light: "#2a6fd1", dark: "#1a52a6" }),
+            dark: facets({ base: "#0f2f5f", light: "#14386f", dark: "#0b264e" }),
+        },
+    },
+    {
+        id: "tangerine",
+        label: "Tangerine",
+        description: "Solid orange.",
+        background: { light: "#e0602d", dark: "#6e2a10" },
+    },
+    {
+        id: "emerald",
+        label: "Emerald",
+        description: "Solid green.",
+        background: { light: "#11966a", dark: "#0a4a35" },
     },
 ]

@@ -4,7 +4,9 @@
 /* ─── Themes ────────────────────────────────────────────────────────────────── */
 /* Each theme overrides the base tokens below and may restyle slots. Inert until selected. */
 @import "./themes/bitmap.css";
+@import "./themes/bevel.css";
 @import "./themes/aero.css";
+@import "./themes/flat.css";
 
 /* ─── Design tokens ─────────────────────────────────────────────────────────── */
 /*
@@ -69,6 +71,7 @@
     --desktop-taskbar-bg: var(--desktop-panel-strong);
     --desktop-taskbar-border: var(--desktop-line);
     --desktop-taskbar-height: 36px;
+    --desktop-taskbar-shadow: none;
     --desktop-brand-border: var(--desktop-line);
     --desktop-brand-shadow: var(--desktop-shadow-control);
     --desktop-brand-mark-bg: var(--desktop-brand-text);
@@ -80,6 +83,9 @@
     --desktop-button-bg-hover: var(--desktop-bg-soft);
     --desktop-button-border: var(--desktop-line);
     --desktop-button-shadow: var(--desktop-shadow-control);
+    --desktop-button-border-pressed: var(--desktop-button-border);
+    --desktop-button-shadow-pressed: none;
+    --desktop-button-pressed-offset: 1px 1px;
     --desktop-button-primary-bg: var(--desktop-brand);
     --desktop-button-primary-text: var(--desktop-brand-text);
 
@@ -87,6 +93,8 @@
     --desktop-window-bg: var(--desktop-panel-strong);
     --desktop-window-border: var(--desktop-line);
     --desktop-window-body-bg: var(--desktop-panel-strong);
+    --desktop-window-padding: 0;
+    --desktop-menu-border: var(--desktop-border-strong);
     --desktop-titlebar-bg: var(--desktop-accent);
     --desktop-titlebar-text: var(--desktop-accent-text);
     --desktop-titlebar-bg-inactive: var(--desktop-bg);
@@ -106,6 +114,9 @@
     --desktop-control-bg: var(--desktop-panel-strong);
     --desktop-control-text: var(--desktop-text);
     --desktop-control-border: var(--desktop-line);
+    --desktop-control-shadow: none;
+    --desktop-control-border-pressed: var(--desktop-control-border);
+    --desktop-control-shadow-pressed: none;
     --desktop-control-close-bg: var(--desktop-danger);
     --desktop-control-close-text: var(--desktop-danger-text);
 
@@ -120,6 +131,7 @@
     --desktop-icon-stroke: 2.25;
     --desktop-icon-tile-radius: 24%;
     --desktop-icon-tile-shadow: 2px 2px 0 var(--desktop-icon-ink);
+    --desktop-icon-pixel-tint: 0%;
     --desktop-gloss-light: #ffffff;
     --desktop-gloss-dark: #000000;
     --desktop-icon-label-bg: color-mix(in srgb, var(--desktop-panel-strong) 78%, transparent);
@@ -136,6 +148,9 @@
 
     /* Mobile shell */
     --desktop-mobile-dock-radius: 22px;
+    --desktop-mobile-label-shadow:
+        0 1px 8px color-mix(in srgb, var(--desktop-panel) 84%, transparent),
+        0 0 1px color-mix(in srgb, var(--desktop-panel) 90%, transparent);
     --desktop-mobile-icon-bg: var(--desktop-panel-strong);
     --desktop-mobile-icon-border: var(--desktop-line);
     --desktop-mobile-icon-shadow: var(--desktop-shadow-control);
@@ -236,7 +251,10 @@
 .desktop-ui__button {
     @apply text-desk-text min-h-7 inline-flex items-center justify-center gap-1.5 px-2 text-[12.5px]
            cursor-pointer touch-manipulation disabled:opacity-[0.52] disabled:cursor-not-allowed;
-    border: var(--desktop-border-width) solid var(--desktop-button-border);
+    /* Longhands, so a theme may give each side its own color (bevels). */
+    border-width: var(--desktop-border-width);
+    border-style: solid;
+    border-color: var(--desktop-button-border);
     border-radius: var(--desktop-radius-control);
     background: var(--desktop-button-bg);
 }
@@ -251,8 +269,9 @@
 }
 
 .desktop-ui__button:not(:disabled):active {
-    box-shadow: none;
-    translate: 1px 1px;
+    border-color: var(--desktop-button-border-pressed);
+    box-shadow: var(--desktop-button-shadow-pressed);
+    translate: var(--desktop-button-pressed-offset);
 }
 
 .desktop-ui__button[aria-pressed="true"],
@@ -393,13 +412,18 @@
     filter: drop-shadow(0 0 4px var(--desktop-accent));
 }
 
+/* --desktop-icon-pixel-tint mixes the item color into the tile: 0% is one-bit, higher reads as a palette. */
 :root[data-desktop-icons="pixel"] .desktop-ui__icon--tile {
     border-width: 1px;
-    border-color: var(--desktop-line);
+    border-color: var(--desktop-icon-ink);
     border-radius: 0;
-    background: var(--desktop-panel-strong);
-    box-shadow: none;
-    color: var(--desktop-line);
+    background: color-mix(
+        in srgb,
+        var(--desktop-icon-color) var(--desktop-icon-pixel-tint),
+        var(--desktop-panel-strong)
+    );
+    box-shadow: var(--desktop-icon-tile-shadow);
+    color: var(--desktop-icon-ink);
 }
 
 :root[data-desktop-icons="pixel"] .desktop-ui__icon svg {
@@ -458,6 +482,7 @@
     min-height: var(--desktop-taskbar-height);
     border-bottom: var(--desktop-border-width) solid var(--desktop-taskbar-border);
     background: var(--desktop-taskbar-bg);
+    box-shadow: var(--desktop-taskbar-shadow);
     -webkit-backdrop-filter: var(--desktop-surface-blur);
     backdrop-filter: var(--desktop-surface-blur);
 }
@@ -491,7 +516,9 @@
     flex-direction: column;
     gap: 1px;
     padding: 5px;
-    border: var(--desktop-border-width) solid var(--desktop-border-strong);
+    border-width: var(--desktop-border-width);
+    border-style: solid;
+    border-color: var(--desktop-menu-border);
     border-radius: var(--desktop-radius-menu);
     background: var(--desktop-panel);
     box-shadow: var(--desktop-shadow-menu);
@@ -603,7 +630,9 @@
 
 .desktop-ui__dock {
     @apply pointer-events-auto max-w-[min(92vw,760px)] flex items-end gap-1.5 p-1.5 overflow-visible;
-    border: var(--desktop-border-width) solid var(--desktop-dock-border);
+    border-width: var(--desktop-border-width);
+    border-style: solid;
+    border-color: var(--desktop-dock-border);
     border-radius: var(--desktop-dock-radius);
     background: var(--desktop-dock-bg);
     box-shadow: var(--desktop-dock-shadow);
@@ -625,7 +654,6 @@
     justify-content: center;
     border-width: var(--desktop-border-width) 0 0;
     border-radius: 0;
-    box-shadow: none;
 }
 
 .desktop-ui__dock-item {
@@ -944,9 +972,8 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    text-shadow:
-        0 1px 8px color-mix(in srgb, var(--desktop-panel) 84%, transparent),
-        0 0 1px color-mix(in srgb, var(--desktop-panel) 90%, transparent);
+    color: var(--desktop-icon-label-text);
+    text-shadow: var(--desktop-mobile-label-shadow);
 }
 
 .desktop-ui__mobile-app-icon {
@@ -1461,8 +1488,11 @@
 .desktop-ui__window {
     transform-origin: 50% 18px;
     animation: desktop-window-open 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    border: var(--desktop-border-width) solid var(--desktop-window-border);
+    border-width: var(--desktop-border-width);
+    border-style: solid;
+    border-color: var(--desktop-window-border);
     border-radius: var(--desktop-radius);
+    padding: var(--desktop-window-padding);
     background: var(--desktop-window-bg);
     box-shadow: var(--desktop-shadow-inactive);
     -webkit-backdrop-filter: var(--desktop-surface-blur);
@@ -1524,7 +1554,14 @@
     border-color: var(--desktop-control-border);
     border-radius: var(--desktop-control-radius);
     background: var(--desktop-control-bg);
+    box-shadow: var(--desktop-control-shadow);
     color: var(--desktop-control-text);
+}
+
+.desktop-ui__window-controls .desktop-ui__icon-button:not(:disabled):active,
+.desktop-ui__window-menu .desktop-ui__icon-button:not(:disabled):active {
+    border-color: var(--desktop-control-border-pressed);
+    box-shadow: var(--desktop-control-shadow-pressed);
 }
 
 .desktop-ui__window-controls .desktop-ui__icon-button[data-control="close"] {

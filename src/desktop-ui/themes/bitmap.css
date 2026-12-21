@@ -84,6 +84,7 @@
 
     --desktop-icon-ink: #000000;
     --desktop-icon-tile-radius: 0;
+    --desktop-icon-tile-shadow: none;
     --desktop-icon-stroke: 2.5;
     --desktop-icon-label-bg: #ffffff;
     --desktop-icon-label-text: #000000;

@@ -53,7 +53,7 @@ function SettingsApp() {
                             className="grid gap-3"
                             role="radiogroup"
                             aria-label="Theme"
-                            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}
+                            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(118px, 1fr))" }}
                         >
                             {visibleThemes.map((candidate) => {
                                 const preview = (candidate.wallpapers ?? desktopWallpapers)[0]

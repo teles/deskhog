@@ -1,0 +1,195 @@
+/* ─── Theme: Flat (2013) ────────────────────────────────────────────────────── */
+/* Solid color blocks, square corners, no gradients or shadows, type first. */
+:root[data-desktop-theme="flat"] {
+    color-scheme: light;
+
+    --desktop-font-display: var(--desktop-font);
+    --desktop-font-size: 13px;
+
+    --desktop-bg: #f3f4f6;
+    --desktop-bg-strong: #ffffff;
+    --desktop-bg-soft: #f3f4f6;
+    --desktop-panel: #ffffff;
+    --desktop-panel-strong: #ffffff;
+    --desktop-line: #1b1f24;
+    --desktop-border: #dde1e6;
+    --desktop-border-strong: #c4cad2;
+    --desktop-text: #1b1f24;
+    --desktop-muted: #5b6470;
+    --desktop-accent: #1f5fbf;
+    --desktop-accent-soft: rgba(31, 95, 191, 0.12);
+    --desktop-accent-text: #ffffff;
+    --desktop-danger: #d83b2b;
+    --desktop-danger-text: #ffffff;
+    --desktop-brand: #1f5fbf;
+    --desktop-brand-text: #ffffff;
+
+    --desktop-border-width: 1px;
+    --desktop-radius: 0;
+    --desktop-radius-control: 0;
+    --desktop-radius-menu: 0;
+    --desktop-radius-pill: 0;
+
+    --desktop-shadow-color: transparent;
+    --desktop-shadow: none;
+    --desktop-shadow-inactive: none;
+    --desktop-shadow-menu: none;
+    --desktop-shadow-control: none;
+    --desktop-overlay: rgba(27, 31, 36, 0.5);
+
+    --desktop-selection-bg: #1f5fbf;
+    --desktop-selection-text: #ffffff;
+    --desktop-focus-ring: #1f5fbf;
+
+    --desktop-taskbar-bg: #ffffff;
+    --desktop-taskbar-border: #dde1e6;
+    --desktop-taskbar-height: 36px;
+    --desktop-brand-border: transparent;
+    --desktop-brand-shadow: none;
+    --desktop-brand-mark-bg: #ffffff;
+    --desktop-brand-mark-shadow: none;
+    --desktop-brand-mark-radius: 0;
+
+    --desktop-button-bg: #e9ecef;
+    --desktop-button-bg-hover: #dde1e6;
+    --desktop-button-border: transparent;
+    --desktop-button-shadow: none;
+    --desktop-button-pressed-offset: 0 0;
+    --desktop-button-primary-bg: #1f5fbf;
+    --desktop-button-primary-text: #ffffff;
+
+    --desktop-window-bg: #ffffff;
+    --desktop-window-border: #c4cad2;
+    --desktop-window-body-bg: #ffffff;
+    --desktop-menu-border: #c4cad2;
+    --desktop-titlebar-bg: #1f5fbf;
+    --desktop-titlebar-text: #ffffff;
+    --desktop-titlebar-bg-inactive: #eef0f3;
+    --desktop-titlebar-text-inactive: #5b6470;
+    --desktop-titlebar-border: transparent;
+    --desktop-titlebar-height: 36px;
+    --desktop-title-size: 14px;
+    --desktop-title-weight: 400;
+
+    --desktop-control-size: 28px;
+    --desktop-control-radius: 0;
+    --desktop-control-bg: transparent;
+    --desktop-control-text: currentColor;
+    --desktop-control-border: transparent;
+    --desktop-control-close-bg: transparent;
+    --desktop-control-close-text: currentColor;
+
+    --desktop-icon-stroke: 2;
+    --desktop-icon-tile-radius: 0;
+    --desktop-icon-tile-shadow: none;
+    --desktop-icon-flat-shade: 14%;
+    --desktop-icon-label-bg: transparent;
+    --desktop-icon-label-text: #ffffff;
+    --desktop-icon-label-bg-selected: rgba(255, 255, 255, 0.28);
+    --desktop-icon-label-text-selected: #ffffff;
+    --desktop-icon-label-radius: 0;
+
+    --desktop-dock-bg: #1b1f24;
+    --desktop-dock-border: #1b1f24;
+    --desktop-dock-shadow: none;
+    --desktop-dock-radius: 0;
+
+    --desktop-mobile-label-shadow: none;
+    --desktop-mobile-dock-radius: 0;
+    --desktop-mobile-icon-bg: rgba(255, 255, 255, 0.2);
+    --desktop-mobile-icon-border: transparent;
+    --desktop-mobile-icon-shadow: none;
+    --desktop-mobile-icon-shadow-active: none;
+    --desktop-mobile-badge-shadow: none;
+    --desktop-mobile-spotlight-shadow: none;
+    --desktop-mobile-dock-shadow: none;
+    --desktop-mobile-sheet-shadow: none;
+}
+
+:root[data-desktop-theme="flat"][data-desktop-color-scheme="dark"] {
+    color-scheme: dark;
+
+    --desktop-bg: #15181c;
+    --desktop-bg-strong: #1f2329;
+    --desktop-bg-soft: #1a1d21;
+    --desktop-panel: #1f2329;
+    --desktop-panel-strong: #1a1d21;
+    --desktop-line: #eef1f4;
+    --desktop-border: #2f353d;
+    --desktop-border-strong: #444c57;
+    --desktop-text: #eef1f4;
+    --desktop-muted: #9aa4b1;
+    --desktop-accent: #4d8ff0;
+    --desktop-accent-soft: rgba(77, 143, 240, 0.18);
+    --desktop-accent-text: #0b1526;
+    --desktop-danger: #f06454;
+    --desktop-brand: #2f6fd6;
+    --desktop-overlay: rgba(0, 0, 0, 0.6);
+
+    --desktop-selection-bg: #2f6fd6;
+    --desktop-focus-ring: #4d8ff0;
+
+    --desktop-taskbar-bg: #1f2329;
+    --desktop-taskbar-border: #2f353d;
+    --desktop-button-bg: #2a2f36;
+    --desktop-button-bg-hover: #343a42;
+    --desktop-button-primary-bg: #2f6fd6;
+
+    --desktop-window-bg: #1a1d21;
+    --desktop-window-border: #444c57;
+    --desktop-window-body-bg: #1a1d21;
+    --desktop-menu-border: #444c57;
+    --desktop-titlebar-bg: #2f6fd6;
+    --desktop-titlebar-bg-inactive: #24282e;
+    --desktop-titlebar-text-inactive: #9aa4b1;
+
+    --desktop-dock-bg: #0f1114;
+    --desktop-dock-border: #0f1114;
+}
+
+/* Tiles darken the item color slightly so white glyphs read on light colors. */
+:root[data-desktop-theme="flat"] .desktop-ui__icon--tile {
+    background: color-mix(in srgb, var(--desktop-icon-color), var(--desktop-gloss-dark) var(--desktop-icon-flat-shade));
+}
+
+/* Window controls are glyphs on the title strip; hover fills them. */
+:root[data-desktop-theme="flat"] .desktop-ui__window-controls .desktop-ui__icon-button:not(:disabled):hover,
+:root[data-desktop-theme="flat"] .desktop-ui__window-menu .desktop-ui__icon-button:not(:disabled):hover {
+    background: color-mix(in srgb, currentColor 18%, transparent);
+    filter: none;
+}
+
+:root[data-desktop-theme="flat"] .desktop-ui__window-controls [data-control="close"]:not(:disabled):hover {
+    background: var(--desktop-danger);
+    color: var(--desktop-danger-text);
+}
+
+:root[data-desktop-theme="flat"] .desktop-ui__window-title strong {
+    letter-spacing: 0.01em;
+}
+
+/* The dock is a solid bar; the running indicator is an accent underline. */
+:root[data-desktop-theme="flat"] .desktop-ui__dock-item {
+    border-radius: 0;
+}
+
+:root[data-desktop-theme="flat"] .desktop-ui__dock-item:hover,
+:root[data-desktop-theme="flat"] .desktop-ui__dock-item.is-active {
+    background: color-mix(in srgb, var(--desktop-gloss-light) 12%, transparent);
+}
+
+:root[data-desktop-theme="flat"] .desktop-ui__dock-dot {
+    bottom: 0;
+    width: 24px;
+    height: 3px;
+    border-radius: 0;
+    background: var(--desktop-accent);
+}
+
+:root[data-desktop-theme="flat"] .desktop-ui__field {
+    border-radius: 0;
+}
+
+:root[data-desktop-theme="flat"] .desktop-ui__menu-trigger {
+    font-weight: 400;
+}

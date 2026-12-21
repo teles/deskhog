@@ -28,15 +28,17 @@ export {
 } from "./wallpapers"
 export {
     aeroTheme,
+    bevelTheme,
     bitmapTheme,
     defaultThemeLayout,
     defineDesktopTheme,
     desktopThemes,
     findDesktopTheme,
+    flatTheme,
     resolveThemeLayout,
     retroTheme,
 } from "./themes"
-export { aeroWallpapers, bitmapWallpapers } from "./themes/wallpapers"
+export { aeroWallpapers, bevelWallpapers, bitmapWallpapers, flatWallpapers } from "./themes/wallpapers"
 export { defineDesktopGlyphs, desktopGlyphs, getFileIcon, toDesktopIconSpec } from "./glyphs"
 export { useDesktopGlyphs } from "./DesktopGlyphContext"
 export { getAppearanceMenuItems } from "./appearanceMenu"

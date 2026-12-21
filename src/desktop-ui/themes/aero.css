@@ -80,6 +80,7 @@
     --desktop-control-bg: linear-gradient(180deg, #ffffff 0%, #eaf3fc 48%, #cfe3f7 52%, #e6f1fb 100%);
     --desktop-control-text: #12407e;
     --desktop-control-border: rgba(18, 58, 110, 0.4);
+    --desktop-control-shadow: var(--desktop-shadow-control);
     --desktop-control-close-bg: linear-gradient(180deg, #f6a59a 0%, #e0533f 48%, #c3301d 52%, #e26a55 100%);
     --desktop-control-close-text: #ffffff;
 
@@ -101,6 +102,7 @@
     --desktop-dock-shadow: 0 14px 36px rgba(8, 32, 72, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     --desktop-dock-radius: 18px;
 
+    --desktop-mobile-label-shadow: 0 1px 3px rgba(8, 32, 72, 0.7);
     --desktop-mobile-dock-radius: 26px;
     --desktop-mobile-icon-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(214, 234, 252, 0.5));
     --desktop-mobile-icon-border: rgba(255, 255, 255, 0.7);
@@ -126,11 +128,6 @@
 
 :root[data-desktop-theme="aero"] .desktop-ui__window-title strong {
     text-shadow: 0 1px 0 var(--desktop-panel-strong);
-}
-
-:root[data-desktop-theme="aero"] .desktop-ui__window-controls .desktop-ui__icon-button,
-:root[data-desktop-theme="aero"] .desktop-ui__window-menu .desktop-ui__icon-button {
-    box-shadow: var(--desktop-shadow-control);
 }
 
 :root[data-desktop-theme="aero"] .desktop-ui__desktop-icon-label {

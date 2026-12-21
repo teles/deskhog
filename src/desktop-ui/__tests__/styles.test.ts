@@ -2,11 +2,18 @@ import { describe, expect, it } from "vitest"
 import source from "../styles.css?raw"
 import { desktopThemes, retroTheme } from "../themes"
 import aeroSource from "../themes/aero.css?raw"
+import bevelSource from "../themes/bevel.css?raw"
 import bitmapSource from "../themes/bitmap.css?raw"
+import flatSource from "../themes/flat.css?raw"
 
 const stripComments = (value: string) => value.replace(/\/\*[\s\S]*?\*\//g, "")
 const css = stripComments(source)
-const themeSources: Record<string, string> = { aero: aeroSource, bitmap: bitmapSource }
+const themeSources: Record<string, string> = {
+    aero: aeroSource,
+    bevel: bevelSource,
+    bitmap: bitmapSource,
+    flat: flatSource,
+}
 
 /** Splits the stylesheet into top-level blocks: the selector or at-rule prelude and its body. */
 function topLevelBlocks(source: string) {
