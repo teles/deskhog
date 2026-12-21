@@ -508,7 +508,7 @@ export function FileExplorerApp({ windowId, data }: DesktopAppProps<FileExplorer
                     ))}
                 </nav>
 
-                <label className="desktop-ui__explorer-search min-h-[38px] flex items-center gap-[7px] mx-2.5 mt-2 px-[9px] border border-desk-border rounded-md bg-desk-bg-soft text-desk-muted focus-within:border-desk-accent focus-within:bg-desk-panel-strong">
+                <label className="desktop-ui__field desktop-ui__explorer-search min-h-[38px] flex items-center gap-[7px] mx-2.5 mt-2 px-[9px] border border-desk-border rounded-md bg-desk-bg-soft text-desk-muted focus-within:border-desk-accent focus-within:bg-desk-panel-strong">
                     <FcSearch size={15} />
                     <input
                         aria-label="Search files"

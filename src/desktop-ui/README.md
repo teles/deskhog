@@ -209,16 +209,55 @@ the visible children.
 The built-in File Explorer persists its last folder, search query, and selection
 under `settings.storageKey`.
 
+### Color scheme
+
+The shell supports a light and a dark color scheme. Set the first-visit scheme
+with `settings.initialColorScheme`, and read or change it with
+`useDesktop().colorScheme` and `setColorScheme`. The provider mirrors it on
+`<html data-desktop-color-scheme="light|dark">`.
+
+`settings.initialTheme`, `useDesktop().theme`, and `setTheme` still work as
+deprecated aliases. In the next minor version they will refer to selectable
+themes (see `docs/theme-contract.md`).
+
 ### Wallpapers
 
-Set the initial wallpaper with `settings.wallpaper`. The built-in wallpaper list
-is exported as `desktopWallpapers` for menus or custom settings UIs.
+Wallpapers are data: an id, a label, an optional description, and a CSS
+`background` value, either one string or one per color scheme. Backgrounds may
+use the `--desktop-*` tokens, so they follow the color scheme automatically.
+
+The built-in list is exported as `desktopWallpapers`. Pass `wallpapers` to the
+provider to replace it, or spread the built-ins to extend it. Set the
+first-visit wallpaper with `settings.wallpaper`; an unknown id falls back to the
+first registered wallpaper.
 
 ```tsx
-<DesktopProvider settings={{ wallpaper: "misty-valley" }}>
+import paperUrl from "./paper.jpg"
+
+const wallpapers = [
+    ...desktopWallpapers,
+    defineDesktopWallpaper({
+        id: "paper",
+        label: "Paper",
+        description: "Warm paper texture.",
+        background: `url(${paperUrl}) center / cover no-repeat, var(--desktop-bg)`,
+    }),
+    defineDesktopWallpaper({
+        id: "dusk",
+        label: "Dusk",
+        background: { light: "linear-gradient(#fde68a, #c7d2fe)", dark: "linear-gradient(#28160d, #111827)" },
+    }),
+]
+
+<DesktopProvider wallpapers={wallpapers} settings={{ wallpaper: "paper" }}>
     <DesktopShell />
 </DesktopProvider>
 ```
+
+`useDesktop()` exposes `wallpaper`, `wallpapers`, and `setWallpaper` for custom
+settings UIs. Use `resolveWallpaperBackground(wallpaper, colorScheme)` to render
+previews. A custom shell root with the `desktop-ui` class can paint the active
+wallpaper with `style={useWallpaperStyle()}`.
 
 The built-in image wallpapers are stored as 2560x1440 JPG assets:
 
@@ -239,16 +278,20 @@ Image credits:
 ### Persistence
 
 Set `settings.persistence` to persist shell state under `settings.storageKey`.
-By default, theme and window layout persistence are enabled:
+By default, color scheme, wallpaper, and window layout persistence are enabled:
 
 ```tsx
 <DesktopProvider
     settings={{
         storageKey: "my-desktop",
-        persistence: { theme: true, windows: true },
+        persistence: { colorScheme: true, wallpaper: true, windows: true },
     }}
 />
 ```
+
+Keys are `${storageKey}:color-scheme`, `${storageKey}:wallpaper`, and
+`${storageKey}:windows`. A color scheme saved by earlier versions under
+`${storageKey}:theme` is migrated on load.
 
 Window layout persistence stores serializable window data, geometry, status, and
 z-order. Non-serializable data is ignored instead of breaking storage.
@@ -297,19 +340,51 @@ UI with the default query `(max-width: 720px), (pointer: coarse)`. Pass
 - a pinned bottom dock for common apps/files
 - a bottom-sheet active windows switcher
 
+Configure the mobile dock with `settings.mobileDock`. Entries are item ids in
+the `app:<appId>` or `file:<fileId>` format, or objects that also override the
+label or icon. Without it, the dock shows the first four taskbar apps.
+
+```tsx
+<DesktopProvider
+    settings={{
+        mobileDock: [{ id: "file:data", label: "Data", icon: <FcDataSheet size={32} /> }, "app:about", "app:settings"],
+    }}
+/>
+```
+
 Use `DesktopShell` or `MobileShell` directly when a consumer wants to force one
 presentation.
 
 ## Styling
 
-The library uses plain CSS in `styles.css`, scoped under `.desktop-ui`. Consumers can override CSS variables:
+The library uses plain CSS in `styles.css`, scoped under `.desktop-ui`. Every
+color, shadow, and surface comes from a `--desktop-*` token defined at the top
+of the file: once for the light scheme in `:root`, and again for the values that
+differ in `:root[data-desktop-color-scheme="dark"]`. Component rules contain no
+raw colors and no scheme-specific selectors, and `__tests__/styles.test.ts`
+enforces both.
+
+Override tokens to restyle the shell:
 
 ```css
 :root {
     --desktop-accent: #2563eb;
     --desktop-radius: 8px;
 }
+
+:root[data-desktop-color-scheme="dark"] {
+    --desktop-accent: #60a5fa;
+}
 ```
+
+Stable hooks for custom CSS:
+
+| Element          | Selector                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Focused window   | `.desktop-ui__window.is-focused`                                                                                              |
+| Window controls  | `.desktop-ui__window-controls [data-control="snap-left" \| "snap-right" \| "minimize" \| "maximize" \| "restore" \| "close"]` |
+| Text fields      | `.desktop-ui__field`                                                                                                          |
+| Active wallpaper | `.desktop-ui--wallpaper-<id>`                                                                                                 |
 
 ## Typed apps
 

@@ -22,9 +22,54 @@
     --desktop-danger: #dc2626;
     --desktop-shadow: 0 24px 80px rgba(15, 23, 42, 0.24);
     --desktop-radius: 8px;
+
+    /* Text drawn on solid accent or danger fills */
+    --desktop-accent-text: #ffffff;
+    --desktop-danger-text: #ffffff;
+
+    /* Surfaces */
+    --desktop-shadow-menu: 0 16px 42px rgba(15, 23, 42, 0.18);
+    --desktop-overlay: rgba(0, 0, 0, 0.36);
+    --desktop-document-bg: #ffffff;
+    --desktop-brand-mark-bg: linear-gradient(135deg, var(--desktop-accent), #14b8a6);
+    --desktop-brand-mark-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+
+    /* Dock */
+    --desktop-dock-bg:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.16)),
+        color-mix(in srgb, var(--desktop-bg) 26%, transparent);
+    --desktop-dock-border: color-mix(in srgb, var(--desktop-border-strong) 72%, transparent);
+    --desktop-dock-shadow:
+        0 18px 42px rgba(15, 23, 42, 0.14), inset 0 1px rgba(255, 255, 255, 0.58), inset 0 -1px rgba(42, 46, 38, 0.1);
+
+    /* Mobile shell */
+    --desktop-mobile-icon-bg:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(248, 250, 252, 0.34)),
+        color-mix(in srgb, var(--desktop-panel) 70%, transparent);
+    --desktop-mobile-icon-border: rgba(255, 255, 255, 0.58);
+    --desktop-mobile-icon-shadow: 0 8px 18px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    --desktop-mobile-icon-shadow-active: 0 11px 22px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.74);
+    --desktop-mobile-badge-shadow:
+        0 4px 10px rgba(220, 38, 38, 0.42), 0 0 0 2px color-mix(in srgb, var(--desktop-panel-strong) 80%, transparent);
+    --desktop-mobile-spotlight-shadow: 0 8px 22px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    --desktop-mobile-dock-shadow: 0 18px 46px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --desktop-mobile-dot-shadow: 0 1px 8px rgba(0, 0, 0, 0.16);
+    --desktop-mobile-indicator-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+    --desktop-mobile-sheet-shadow: 0 -20px 60px rgba(0, 0, 0, 0.28);
+
+    /* Illustrations (offline viewer) */
+    --desktop-illustration-warm: #f59e0b;
+    --desktop-illustration-leaf: #22c55e;
+    --desktop-illustration-wood: #8b5e34;
+
+    /* Wallpaper images, referenced by the built-in photo wallpapers in wallpapers.ts */
+    --desktop-wallpaper-image-misty-valley: url("./assets/wallpapers/misty-valley.jpg");
+    --desktop-wallpaper-image-winter-river: url("./assets/wallpapers/winter-river.jpg");
+    --desktop-wallpaper-image-fjord-lake: url("./assets/wallpapers/fjord-lake.jpg");
+    --desktop-wallpaper-image-mono-mountain: url("./assets/wallpapers/mono-mountain.jpg");
 }
 
-:root[data-desktop-theme="dark"] {
+:root[data-desktop-color-scheme="dark"] {
     color-scheme: dark;
     --desktop-bg: #171a16;
     --desktop-bg-strong: rgba(23, 26, 22, 0.9);
@@ -39,6 +84,12 @@
     --desktop-accent-soft: rgba(99, 179, 189, 0.18);
     --desktop-danger: #f87171;
     --desktop-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+
+    --desktop-dock-bg:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)), rgba(18, 21, 17, 0.36);
+    --desktop-dock-border: rgba(229, 231, 235, 0.28);
+    --desktop-dock-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.28), inset 0 1px rgba(255, 255, 255, 0.16), inset 0 -1px rgba(0, 0, 0, 0.22);
 }
 
 /* ─── Map design tokens → Tailwind utilities ────────────────────────────────── */
@@ -54,6 +105,8 @@
     --color-desk-muted: var(--desktop-muted);
     --color-desk-accent: var(--desktop-accent);
     --color-desk-accent-soft: var(--desktop-accent-soft);
+    --color-desk-accent-text: var(--desktop-accent-text);
+    --color-desk-document: var(--desktop-document-bg);
     --color-desk-danger: var(--desktop-danger);
     --shadow-desk: var(--desktop-shadow);
     --radius-desk: var(--desktop-radius);
@@ -105,8 +158,8 @@
 
 .desktop-ui__brand-mark {
     @apply w-[13px] h-[13px] rounded-[4px];
-    background: linear-gradient(135deg, var(--desktop-accent), #14b8a6);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+    background: var(--desktop-brand-mark-bg);
+    box-shadow: var(--desktop-brand-mark-shadow);
 }
 
 .desktop-ui__icon-button {
@@ -149,108 +202,10 @@
     flex: 0 0 auto;
 }
 
-/* ─── Wallpaper backgrounds (cannot be expressed as utilities) ───────────────── */
+/* ─── Wallpaper ──────────────────────────────────────────────────────────────── */
+/* The shells set --desktop-wallpaper from the active wallpaper definition (see wallpapers.ts). */
 .desktop-ui {
-    background:
-        linear-gradient(135deg, rgba(255, 255, 252, 0.84), rgba(224, 234, 229, 0.84)),
-        repeating-linear-gradient(0deg, rgba(37, 40, 34, 0.045) 0 1px, transparent 1px 24px),
-        repeating-linear-gradient(90deg, rgba(37, 40, 34, 0.04) 0 1px, transparent 1px 24px), #e9ece7;
-}
-
-:root[data-desktop-theme="dark"] .desktop-ui {
-    background:
-        linear-gradient(135deg, rgba(18, 21, 17, 0.94), rgba(31, 37, 31, 0.92)),
-        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 24px),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 24px), #171a16;
-}
-
-.desktop-ui--wallpaper-grid {
-    background-color: var(--desktop-bg);
-    background-image:
-        linear-gradient(var(--desktop-border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--desktop-border) 1px, transparent 1px);
-    background-size: 28px 28px;
-}
-
-.desktop-ui--wallpaper-solid {
-    background: var(--desktop-bg);
-}
-
-.desktop-ui--wallpaper-sunset {
-    background:
-        radial-gradient(circle at 18% 18%, rgba(251, 191, 36, 0.48), transparent 28%),
-        radial-gradient(circle at 82% 22%, rgba(244, 114, 182, 0.34), transparent 30%),
-        linear-gradient(135deg, #fff7ed 0%, #fde68a 42%, #c7d2fe 100%);
-}
-
-:root[data-desktop-theme="dark"] .desktop-ui--wallpaper-sunset {
-    background:
-        radial-gradient(circle at 18% 18%, rgba(251, 146, 60, 0.32), transparent 28%),
-        radial-gradient(circle at 82% 22%, rgba(168, 85, 247, 0.26), transparent 30%),
-        linear-gradient(135deg, #28160d 0%, #4c1d18 42%, #111827 100%);
-}
-
-.desktop-ui--wallpaper-midnight {
-    background:
-        radial-gradient(circle at 22% 16%, rgba(94, 234, 212, 0.24), transparent 24%),
-        radial-gradient(circle at 82% 72%, rgba(96, 165, 250, 0.24), transparent 32%),
-        linear-gradient(135deg, #0b1120, #111827 52%, #172554);
-}
-
-.desktop-ui--wallpaper-misty-valley,
-.desktop-ui--wallpaper-winter-river,
-.desktop-ui--wallpaper-fjord-lake,
-.desktop-ui--wallpaper-mono-mountain {
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-
-.desktop-ui--wallpaper-misty-valley {
-    background-image: url("./assets/wallpapers/misty-valley.jpg");
-    background-position: center 46%;
-}
-
-.desktop-ui--wallpaper-winter-river {
-    background-image: url("./assets/wallpapers/winter-river.jpg");
-    background-position: center;
-}
-
-.desktop-ui--wallpaper-fjord-lake {
-    background-image: url("./assets/wallpapers/fjord-lake.jpg");
-    background-position: center;
-}
-
-.desktop-ui--wallpaper-mono-mountain {
-    background-image: url("./assets/wallpapers/mono-mountain.jpg");
-    background-position: center 48%;
-}
-
-:root[data-desktop-theme] .desktop-ui--wallpaper-misty-valley,
-:root[data-desktop-theme] .desktop-ui--wallpaper-winter-river,
-:root[data-desktop-theme] .desktop-ui--wallpaper-fjord-lake,
-:root[data-desktop-theme] .desktop-ui--wallpaper-mono-mountain {
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-
-:root[data-desktop-theme] .desktop-ui--wallpaper-misty-valley {
-    background-image: url("./assets/wallpapers/misty-valley.jpg");
-    background-position: center 46%;
-}
-
-:root[data-desktop-theme] .desktop-ui--wallpaper-winter-river {
-    background-image: url("./assets/wallpapers/winter-river.jpg");
-    background-position: center;
-}
-
-:root[data-desktop-theme] .desktop-ui--wallpaper-fjord-lake {
-    background-image: url("./assets/wallpapers/fjord-lake.jpg");
-    background-position: center;
-}
-
-:root[data-desktop-theme] .desktop-ui--wallpaper-mono-mountain {
-    background-image: url("./assets/wallpapers/mono-mountain.jpg");
-    background-position: center 48%;
+    background: var(--desktop-wallpaper, var(--desktop-bg));
 }
 
 /* ─── Taskbar / Window titlebar grid templates ───────────────────────────────── */
@@ -292,7 +247,7 @@
     border: 1px solid var(--desktop-border-strong);
     border-radius: 6px;
     background: var(--desktop-panel);
-    box-shadow: 0 16px 42px rgba(15, 23, 42, 0.18);
+    box-shadow: var(--desktop-shadow-menu);
     backdrop-filter: blur(18px);
 }
 
@@ -395,25 +350,11 @@
 .desktop-ui__dock {
     @apply pointer-events-auto max-w-[min(92vw,760px)] flex items-end gap-1.5 p-1.5
            border rounded-desk overflow-visible;
-    background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.16)),
-        color-mix(in srgb, var(--desktop-bg) 26%, transparent);
-    border-color: color-mix(in srgb, var(--desktop-border-strong) 72%, transparent);
-    box-shadow:
-        0 18px 42px rgba(15, 23, 42, 0.14),
-        inset 0 1px rgba(255, 255, 255, 0.58),
-        inset 0 -1px rgba(42, 46, 38, 0.1);
+    background: var(--desktop-dock-bg);
+    border-color: var(--desktop-dock-border);
+    box-shadow: var(--desktop-dock-shadow);
     -webkit-backdrop-filter: blur(24px) saturate(1.2);
     backdrop-filter: blur(24px) saturate(1.2);
-}
-
-:root[data-desktop-theme="dark"] .desktop-ui__dock {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)), rgba(18, 21, 17, 0.36);
-    border-color: rgba(229, 231, 235, 0.28);
-    box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.28),
-        inset 0 1px rgba(255, 255, 255, 0.16),
-        inset 0 -1px rgba(0, 0, 0, 0.22);
 }
 
 .desktop-ui__dock-item {
@@ -461,7 +402,7 @@
 
 .desktop-ui__dock-badge {
     @apply absolute top-[3px] right-[3px] min-w-[16px] h-4 px-[4px] rounded-full
-           bg-desk-accent text-white text-[10px] leading-4 text-center font-semibold;
+           bg-desk-accent text-desk-accent-text text-[10px] leading-4 text-center font-semibold;
 }
 
 /* ─── Mobile shell ──────────────────────────────────────────────────────────── */
@@ -601,9 +542,7 @@
     color: var(--desktop-text);
     -webkit-backdrop-filter: blur(20px) saturate(1.15);
     backdrop-filter: blur(20px) saturate(1.15);
-    box-shadow:
-        0 8px 22px rgba(0, 0, 0, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    box-shadow: var(--desktop-mobile-spotlight-shadow);
 }
 
 .desktop-ui__mobile-spotlight svg {
@@ -718,9 +657,7 @@
 .desktop-ui__mobile-dock-item:focus-visible .desktop-ui__mobile-app-icon,
 .desktop-ui__mobile-dock-item.is-active .desktop-ui__mobile-app-icon {
     border-color: color-mix(in srgb, var(--desktop-accent) 50%, var(--desktop-border-strong));
-    box-shadow:
-        0 11px 22px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.74);
+    box-shadow: var(--desktop-mobile-icon-shadow-active);
 }
 
 .desktop-ui__mobile-launcher-item:active,
@@ -749,14 +686,10 @@
     display: grid;
     place-items: center;
     overflow: visible;
-    border: 1px solid rgba(255, 255, 255, 0.58);
+    border: 1px solid var(--desktop-mobile-icon-border);
     border-radius: 15px;
-    background:
-        linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(248, 250, 252, 0.34)),
-        color-mix(in srgb, var(--desktop-panel) 70%, transparent);
-    box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    background: var(--desktop-mobile-icon-bg);
+    box-shadow: var(--desktop-mobile-icon-shadow);
     -webkit-backdrop-filter: blur(10px) saturate(1.12);
     backdrop-filter: blur(10px) saturate(1.12);
     transition:
@@ -787,13 +720,11 @@
     place-items: center;
     border-radius: 999px;
     background: var(--desktop-danger);
-    color: #fff;
+    color: var(--desktop-danger-text);
     font-size: 10.5px;
     font-weight: 760;
     line-height: 1;
-    box-shadow:
-        0 4px 10px rgba(220, 38, 38, 0.42),
-        0 0 0 2px color-mix(in srgb, var(--desktop-panel-strong) 80%, transparent);
+    box-shadow: var(--desktop-mobile-badge-shadow);
 }
 
 .desktop-ui__mobile-page-dots {
@@ -810,7 +741,7 @@
     height: 6px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--desktop-text) 30%, transparent);
-    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.16);
+    box-shadow: var(--desktop-mobile-dot-shadow);
     opacity: 0.56;
     transition:
         opacity 120ms ease,
@@ -845,9 +776,7 @@
     border: 1px solid color-mix(in srgb, var(--desktop-border-strong) 70%, transparent);
     border-radius: 28px;
     background: color-mix(in srgb, var(--desktop-panel) 58%, transparent);
-    box-shadow:
-        0 18px 46px rgba(0, 0, 0, 0.26),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    box-shadow: var(--desktop-mobile-dock-shadow);
     -webkit-backdrop-filter: blur(24px) saturate(1.15);
     backdrop-filter: blur(24px) saturate(1.15);
 }
@@ -892,7 +821,7 @@
     height: 5px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--desktop-text) 75%, transparent);
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--desktop-mobile-indicator-shadow);
     opacity: 0.9;
     transition:
         transform 140ms ease,
@@ -1025,7 +954,7 @@
     position: absolute;
     inset: 0;
     border: 0;
-    background: rgba(0, 0, 0, 0.36);
+    background: var(--desktop-overlay);
     cursor: pointer;
 }
 
@@ -1040,7 +969,7 @@
     border-bottom: 0;
     border-radius: 8px 8px 0 0;
     background: var(--desktop-panel);
-    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--desktop-mobile-sheet-shadow);
     -webkit-backdrop-filter: blur(22px) saturate(1.15);
     backdrop-filter: blur(22px) saturate(1.15);
     animation: desktop-mobile-sheet-enter 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -1237,37 +1166,6 @@
 .desktop-ui--mobile .desktop-ui__explorer-status {
     min-height: 28px;
     font-size: 11px;
-}
-
-.desktop-ui__terminal-quick-actions {
-    display: none;
-}
-
-.desktop-ui--mobile .desktop-ui__terminal-quick-actions {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 8px;
-    overflow-x: auto;
-    padding-bottom: 1px;
-}
-
-.desktop-ui--mobile .desktop-ui__terminal-quick-actions button {
-    min-height: 32px;
-    flex: 0 0 auto;
-    border: 1px solid #1f3a32;
-    border-radius: 999px;
-    background: #0d231a;
-    color: #86efac;
-    padding: 0 10px;
-    font-family: inherit;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.desktop-ui--mobile .desktop-ui__terminal-quick-actions button:hover,
-.desktop-ui--mobile .desktop-ui__terminal-quick-actions button:focus-visible {
-    border-color: #34d399;
-    background: #123124;
 }
 
 /* ─── Window animations ──────────────────────────────────────────────────────── */
@@ -1593,11 +1491,11 @@
 }
 
 .desktop-ui__url-viewer {
-    @apply relative w-full h-full min-h-full overflow-hidden bg-white;
+    @apply relative w-full h-full min-h-full overflow-hidden bg-desk-document;
 }
 
 .desktop-ui__url-viewer iframe {
-    @apply block w-full h-full border-0 bg-white;
+    @apply block w-full h-full border-0 bg-desk-document;
 }
 
 .desktop-ui__url-open-link {
@@ -1690,7 +1588,7 @@
     background: transparent;
     border-top: 5px solid transparent;
     border-bottom: 5px solid transparent;
-    border-left: 11px solid color-mix(in srgb, var(--desktop-accent) 70%, #f59e0b);
+    border-left: 11px solid color-mix(in srgb, var(--desktop-accent) 70%, var(--desktop-illustration-warm));
 }
 
 .desktop-ui__offline-runner::after {
@@ -1738,12 +1636,12 @@
 
 .desktop-ui__offline-obstacle--tree {
     @apply right-[-74px] w-[48px] h-[76px];
-    color: color-mix(in srgb, var(--desktop-accent) 78%, #22c55e);
+    color: color-mix(in srgb, var(--desktop-accent) 78%, var(--desktop-illustration-leaf));
     background:
         radial-gradient(circle at 24px 14px, currentColor 0 16px, transparent 17px),
         radial-gradient(circle at 13px 30px, currentColor 0 15px, transparent 16px),
         radial-gradient(circle at 35px 31px, currentColor 0 15px, transparent 16px),
-        linear-gradient(#8b5e34 0 0) center bottom / 10px 48px no-repeat;
+        linear-gradient(var(--desktop-illustration-wood) 0 0) center bottom / 10px 48px no-repeat;
 }
 
 .desktop-ui__offline-obstacle.is-running {

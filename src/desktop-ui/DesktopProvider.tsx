@@ -4,6 +4,7 @@ import { builtInApps } from "./apps"
 import { DesktopContext } from "./DesktopContext"
 import type {
     DesktopApp,
+    DesktopColorScheme,
     DesktopContextMenus,
     DesktopFile,
     DesktopFileInput,
@@ -13,12 +14,14 @@ import type {
     DesktopPersistenceSettings,
     DesktopSettings,
     DesktopWallpaper,
+    DesktopWallpaperDefinition,
     DesktopWindow,
     OpenWindowInput,
+    ResolvedDesktopSettings,
 } from "./types"
 import { findFile, normalizeFileTree, resolveFileSource } from "./fileTree"
 import { createWindowId, isTypingTarget } from "./utils"
-import { isDesktopWallpaper } from "./wallpapers"
+import { desktopWallpapers, findDesktopWallpaper } from "./wallpapers"
 import {
     defaultMinSize,
     windowCloseAnimationMs,
@@ -27,18 +30,21 @@ import {
     type WorkspaceBounds,
 } from "./windowReducer"
 
-const defaultSettings: Required<DesktopSettings> = {
+const defaultPersistence = {
+    colorScheme: true,
+    wallpaper: true,
+    windows: true,
+} satisfies DesktopPersistenceSettings
+
+const defaultSettings = {
     title: "Desktop",
     storageKey: "web-desktop-ui",
+    initialColorScheme: "light",
     initialTheme: "light",
     wallpaper: "aurora",
     openOnSingleClick: false,
-    persistence: {
-        theme: true,
-        wallpaper: true,
-        windows: true,
-    },
-}
+    persistence: defaultPersistence,
+} satisfies ResolvedDesktopSettings
 
 const emptyFiles: DesktopFileInput[] = []
 const emptyFileViewers: DesktopFileViewerMap = {}
@@ -64,56 +70,78 @@ interface PersistedWindowLayout {
     isMaximized?: boolean
 }
 
-function isPersistenceEnabled(settings: Required<DesktopSettings>, key: keyof DesktopPersistenceSettings) {
+type PersistedPreference = "colorScheme" | "wallpaper" | "windows"
+
+function isPersistenceEnabled(settings: ResolvedDesktopSettings, key: PersistedPreference) {
     if (typeof settings.persistence === "boolean") return settings.persistence
     return settings.persistence[key] ?? false
 }
 
-function resolveDesktopSettings(settings: DesktopSettings): Required<DesktopSettings> {
+function resolveDesktopSettings(settings: DesktopSettings): ResolvedDesktopSettings {
     const persistence =
         typeof settings.persistence === "object"
             ? {
-                  ...(typeof defaultSettings.persistence === "object" ? defaultSettings.persistence : {}),
+                  ...defaultPersistence,
                   ...settings.persistence,
+                  colorScheme:
+                      settings.persistence.colorScheme ?? settings.persistence.theme ?? defaultPersistence.colorScheme,
               }
-            : (settings.persistence ?? defaultSettings.persistence)
+            : (settings.persistence ?? defaultPersistence)
+    const initialColorScheme =
+        settings.initialColorScheme ?? settings.initialTheme ?? defaultSettings.initialColorScheme
 
     return {
         ...defaultSettings,
         ...settings,
+        initialColorScheme,
+        initialTheme: initialColorScheme,
         persistence,
     }
 }
 
-function getThemeStorageKey(settings: Required<DesktopSettings>) {
+function isColorScheme(value: unknown): value is DesktopColorScheme {
+    return value === "light" || value === "dark"
+}
+
+function getColorSchemeStorageKey(settings: ResolvedDesktopSettings) {
+    return `${settings.storageKey}:color-scheme`
+}
+
+/** Before color schemes had their own key, light/dark was stored under `:theme`. */
+function getLegacyColorSchemeStorageKey(settings: ResolvedDesktopSettings) {
     return `${settings.storageKey}:theme`
 }
 
-function getWallpaperStorageKey(settings: Required<DesktopSettings>) {
+function getWallpaperStorageKey(settings: ResolvedDesktopSettings) {
     return `${settings.storageKey}:wallpaper`
 }
 
-function getWindowLayoutStorageKey(settings: Required<DesktopSettings>) {
+function getWindowLayoutStorageKey(settings: ResolvedDesktopSettings) {
     return `${settings.storageKey}:windows`
 }
 
-function readPersistedTheme(settings: Required<DesktopSettings>) {
-    if (!isPersistenceEnabled(settings, "theme") || typeof localStorage === "undefined") return settings.initialTheme
+function readPersistedColorScheme(settings: ResolvedDesktopSettings): DesktopColorScheme {
+    if (!isPersistenceEnabled(settings, "colorScheme") || typeof localStorage === "undefined") {
+        return settings.initialColorScheme
+    }
 
     try {
-        const saved = localStorage.getItem(getThemeStorageKey(settings))
-        return saved === "light" || saved === "dark" ? saved : settings.initialTheme
+        const saved = localStorage.getItem(getColorSchemeStorageKey(settings))
+        if (isColorScheme(saved)) return saved
+
+        const legacy = localStorage.getItem(getLegacyColorSchemeStorageKey(settings))
+        return isColorScheme(legacy) ? legacy : settings.initialColorScheme
     } catch {
-        return settings.initialTheme
+        return settings.initialColorScheme
     }
 }
 
-function readPersistedWallpaper(settings: Required<DesktopSettings>) {
+function readPersistedWallpaper(settings: ResolvedDesktopSettings, wallpapers: DesktopWallpaperDefinition[]) {
     if (!isPersistenceEnabled(settings, "wallpaper") || typeof localStorage === "undefined") return settings.wallpaper
 
     try {
         const saved = localStorage.getItem(getWallpaperStorageKey(settings))
-        return isDesktopWallpaper(saved) ? saved : settings.wallpaper
+        return findDesktopWallpaper(wallpapers, saved)?.id ?? settings.wallpaper
     } catch {
         return settings.wallpaper
     }
@@ -203,6 +231,8 @@ export interface DesktopProviderProps {
     fileViewers?: DesktopFileViewerMap
     fileViewerRegistry?: DesktopFileViewerDefinition[]
     contextMenus?: DesktopContextMenus
+    /** Wallpapers visitors can choose from. Defaults to the built-in `desktopWallpapers`. */
+    wallpapers?: DesktopWallpaperDefinition[]
     settings?: DesktopSettings
 }
 
@@ -214,12 +244,17 @@ export function DesktopProvider({
     fileViewers = emptyFileViewers,
     fileViewerRegistry = emptyFileViewerRegistry,
     contextMenus = emptyContextMenus,
+    wallpapers = desktopWallpapers,
     settings = {},
 }: DesktopProviderProps) {
     const resolvedSettings = useMemo(() => resolveDesktopSettings(settings), [settings])
     const workspaceRef = useRef<HTMLDivElement>(null)
-    const [theme, setTheme] = useState<"light" | "dark">(() => readPersistedTheme(resolvedSettings))
-    const [wallpaper, setWallpaper] = useState<DesktopWallpaper>(() => readPersistedWallpaper(resolvedSettings))
+    const [colorScheme, setColorScheme] = useState<DesktopColorScheme>(() => readPersistedColorScheme(resolvedSettings))
+    const [selectedWallpaper, setWallpaper] = useState<DesktopWallpaper>(() =>
+        readPersistedWallpaper(resolvedSettings, wallpapers)
+    )
+    // Falls back to the first registered wallpaper when the selected id is not registered.
+    const wallpaper = (findDesktopWallpaper(wallpapers, selectedWallpaper) ?? wallpapers[0])?.id ?? selectedWallpaper
     const [wifiEnabled, setWifiEnabled] = useState(true)
     const [windows, setWindows] = useState<DesktopWindow[]>([])
     const windowsRef = useRef(windows)
@@ -250,9 +285,10 @@ export function DesktopProvider({
     const focusedWindow = useMemo(() => {
         return windows
             .filter((window) => window.status === "open")
-            .reduce<
-                DesktopWindow | undefined
-            >((highest, current) => (current.zIndex > (highest?.zIndex ?? -1) ? current : highest), undefined)
+            .reduce<DesktopWindow | undefined>(
+                (highest, current) => (current.zIndex > (highest?.zIndex ?? -1) ? current : highest),
+                undefined
+            )
     }, [windows])
 
     const openWindow = useCallback(
@@ -344,15 +380,17 @@ export function DesktopProvider({
     const cycleWindow = useCallback(() => dispatch({ type: "cycle" }), [])
 
     useEffect(() => {
-        document.documentElement.dataset.desktopTheme = theme
-        if (isPersistenceEnabled(resolvedSettings, "theme")) {
+        document.documentElement.dataset.desktopColorScheme = colorScheme
+        if (isPersistenceEnabled(resolvedSettings, "colorScheme")) {
             try {
-                localStorage.setItem(getThemeStorageKey(resolvedSettings), theme)
+                localStorage.setItem(getColorSchemeStorageKey(resolvedSettings), colorScheme)
+                const legacyKey = getLegacyColorSchemeStorageKey(resolvedSettings)
+                if (isColorScheme(localStorage.getItem(legacyKey))) localStorage.removeItem(legacyKey)
             } catch {
-                // Theme persistence should never block rendering.
+                // Color scheme persistence should never block rendering.
             }
         }
-    }, [resolvedSettings, theme])
+    }, [colorScheme, resolvedSettings])
 
     useEffect(() => {
         if (isPersistenceEnabled(resolvedSettings, "wallpaper")) {
@@ -505,10 +543,13 @@ export function DesktopProvider({
             fileViewerRegistry,
             contextMenus,
             settings: { ...resolvedSettings, wallpaper },
-            theme,
+            colorScheme,
+            theme: colorScheme,
             wallpaper,
+            wallpapers,
             wifiEnabled,
-            setTheme,
+            setColorScheme,
+            setTheme: setColorScheme,
             setWallpaper,
             setWifiEnabled,
             windows,
@@ -557,8 +598,9 @@ export function DesktopProvider({
             wifiEnabled,
             wallpaper,
             snapWindow,
-            theme,
+            colorScheme,
             updateWindow,
+            wallpapers,
             windows,
         ]
     )

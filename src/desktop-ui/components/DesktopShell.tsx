@@ -4,13 +4,16 @@ import { Dock } from "./Dock"
 import { Taskbar } from "./Taskbar"
 import { WindowFrame } from "./WindowFrame"
 import { useDesktop } from "../DesktopContext"
+import { useWallpaperStyle } from "../useWallpaperStyle"
 
 export function DesktopShell() {
     const { wallpaper, windows, workspaceRef } = useDesktop()
+    const wallpaperStyle = useWallpaperStyle()
 
     return (
         <div
             className={`desktop-ui desktop-ui--wallpaper-${wallpaper} fixed inset-0 flex flex-col overscroll-none [-webkit-tap-highlight-color:transparent] text-desk-text select-none`}
+            style={wallpaperStyle}
         >
             <Taskbar />
             <main className="desktop-ui__workspace relative flex-1 min-h-0 overflow-hidden" ref={workspaceRef}>

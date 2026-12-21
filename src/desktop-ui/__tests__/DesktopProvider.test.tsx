@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
 import { DesktopShell } from "../components/DesktopShell"
 import { useDesktop, type DesktopContextValue } from "../DesktopContext"
-import { DesktopProvider } from "../DesktopProvider"
+import { DesktopProvider, type DesktopProviderProps } from "../DesktopProvider"
 import type { DesktopApp, DesktopWindow } from "../types"
 
 const apps: DesktopApp[] = [
@@ -26,7 +26,10 @@ afterEach(() => {
 })
 
 // Returns a getter because the context value is replaced on every render.
-async function renderDesktop(children?: ReactNode): Promise<() => DesktopContextValue> {
+async function renderDesktop(
+    children?: ReactNode,
+    props: Omit<DesktopProviderProps, "children"> = { apps, settings: { persistence: false } }
+): Promise<() => DesktopContextValue> {
     let desktop: DesktopContextValue | undefined
 
     function Capture() {
@@ -39,7 +42,7 @@ async function renderDesktop(children?: ReactNode): Promise<() => DesktopContext
     root = createRoot(container)
     await act(async () => {
         root?.render(
-            <DesktopProvider apps={apps} settings={{ persistence: false }}>
+            <DesktopProvider {...props}>
                 <Capture />
                 {children}
             </DesktopProvider>
@@ -115,5 +118,87 @@ describe("DesktopProvider", () => {
         const frame = document.querySelector('section[aria-label="Notes"]')
         expect(frame).not.toBeNull()
         expect(frame?.contains(document.activeElement)).toBe(true)
+    })
+})
+
+describe("DesktopProvider color scheme", () => {
+    const storageKey = "color-scheme-test"
+
+    afterEach(() => {
+        localStorage.clear()
+        delete document.documentElement.dataset.desktopColorScheme
+    })
+
+    it("starts with initialColorScheme and mirrors it on the document", async () => {
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            settings: { persistence: false, initialColorScheme: "dark" },
+        })
+
+        expect(desktop().colorScheme).toBe("dark")
+        expect(document.documentElement.dataset.desktopColorScheme).toBe("dark")
+
+        await act(async () => desktop().setColorScheme("light"))
+        expect(desktop().colorScheme).toBe("light")
+        expect(document.documentElement.dataset.desktopColorScheme).toBe("light")
+    })
+
+    it("keeps the deprecated initialTheme and setTheme working as aliases", async () => {
+        const desktop = await renderDesktop(undefined, { apps, settings: { persistence: false, initialTheme: "dark" } })
+
+        expect(desktop().colorScheme).toBe("dark")
+        expect(desktop().theme).toBe("dark")
+
+        await act(async () => desktop().setTheme("light"))
+        expect(desktop().colorScheme).toBe("light")
+    })
+
+    it("migrates a color scheme saved under the legacy theme key", async () => {
+        localStorage.setItem(`${storageKey}:theme`, "dark")
+        const desktop = await renderDesktop(undefined, { apps, settings: { storageKey } })
+
+        expect(desktop().colorScheme).toBe("dark")
+        expect(localStorage.getItem(`${storageKey}:color-scheme`)).toBe("dark")
+        expect(localStorage.getItem(`${storageKey}:theme`)).toBeNull()
+    })
+
+    it("honors the deprecated persistence.theme flag", async () => {
+        localStorage.setItem(`${storageKey}:color-scheme`, "dark")
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            settings: { storageKey, persistence: { theme: false } },
+        })
+
+        expect(desktop().colorScheme).toBe("light")
+    })
+})
+
+describe("DesktopProvider wallpapers", () => {
+    const wallpapers = [
+        { id: "paper", label: "Paper", background: "#fdfaf3" },
+        { id: "night", label: "Night", background: { light: "#dde3ee", dark: "#0b1120" } },
+    ]
+
+    it("exposes registered wallpapers and paints the active one", async () => {
+        const desktop = await renderDesktop(<DesktopShell />, {
+            apps,
+            wallpapers,
+            settings: { persistence: false, wallpaper: "night", initialColorScheme: "dark" },
+        })
+
+        expect(desktop().wallpapers).toBe(wallpapers)
+        expect(desktop().wallpaper).toBe("night")
+        const shell = document.querySelector<HTMLElement>(".desktop-ui")
+        expect(shell?.style.getPropertyValue("--desktop-wallpaper")).toBe("#0b1120")
+    })
+
+    it("falls back to the first registered wallpaper for an unknown id", async () => {
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            wallpapers,
+            settings: { persistence: false, wallpaper: "aurora" },
+        })
+
+        expect(desktop().wallpaper).toBe("paper")
     })
 })

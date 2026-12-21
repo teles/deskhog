@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { getDesktopItems } from "../desktopItems"
+import { getDesktopItems, getDockItems } from "../desktopItems"
 import type { DesktopApp, DesktopFile } from "../types"
 
 const noopComponent = () => null
@@ -58,5 +58,46 @@ describe("getDesktopItems", () => {
         expect(new Set(ids).size).toBe(ids.length)
         expect(items.find((item) => item.label === "Notes")?.id).toBe("app:notes")
         expect(items.find((item) => item.label === "Readme.md")?.id).toBe("file:readme")
+    })
+})
+
+describe("getDockItems", () => {
+    const taskbarApps: DesktopApp[] = [
+        { id: "files", name: "Files", component: noopComponent },
+        { id: "hidden", name: "Hidden", component: noopComponent, showInTaskbar: false },
+        { id: "notes", name: "Notes", component: noopComponent },
+        { id: "terminal", name: "Terminal", component: noopComponent },
+        { id: "settings", name: "Settings", component: noopComponent },
+        { id: "games", name: "Games", component: noopComponent },
+    ]
+    const tree: DesktopFile[] = [
+        {
+            id: "data",
+            name: "Data",
+            kind: "folder",
+            children: [{ id: "data/report.csv", name: "report.csv", kind: "text" }],
+        },
+    ]
+
+    it("defaults to the first four taskbar apps", () => {
+        const ids = getDockItems(undefined, taskbarApps, tree).map((item) => item.id)
+        expect(ids).toEqual(["app:files", "app:notes", "app:terminal", "app:settings"])
+    })
+
+    it("follows the configured order and resolves nested files", () => {
+        const ids = getDockItems(["file:data/report.csv", "app:settings", "file:data"], taskbarApps, tree).map(
+            (item) => item.id
+        )
+        expect(ids).toEqual(["file:data/report.csv", "app:settings", "file:data"])
+    })
+
+    it("applies label and icon overrides", () => {
+        const [item] = getDockItems([{ id: "file:data", label: "Spreadsheets", icon: "sheet-icon" }], taskbarApps, tree)
+        expect(item).toMatchObject({ id: "file:data", fileId: "data", label: "Spreadsheets", icon: "sheet-icon" })
+    })
+
+    it("skips ids that do not match an app or file", () => {
+        const ids = getDockItems(["app:missing", "file:missing", "settings"], taskbarApps, tree)
+        expect(ids).toEqual([])
     })
 })

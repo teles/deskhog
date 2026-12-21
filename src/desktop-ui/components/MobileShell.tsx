@@ -1,23 +1,13 @@
 import { useEffect, useMemo, useState, type UIEvent } from "react"
-import {
-    FcCancel,
-    FcCheckmark,
-    FcDataSheet,
-    FcFile,
-    FcOpenedFolder,
-    FcInfo,
-    FcServices,
-    FcSettings,
-    FcViewDetails,
-} from "react-icons/fc"
+import { FcCancel, FcCheckmark, FcServices, FcViewDetails } from "react-icons/fc"
 import { LuBatteryFull, LuMaximize2, LuMinimize2, LuSearch, LuSignalHigh, LuWifi, LuWifiOff, LuX } from "react-icons/lu"
 import { useDesktop } from "../DesktopContext"
-import { getDesktopItems } from "../desktopItems"
-import type { DesktopApp, DesktopFile, DesktopItem, DesktopWindow } from "../types"
+import { getDesktopItems, getDockItems } from "../desktopItems"
+import type { DesktopApp, DesktopDockEntry, DesktopFile, DesktopItem, DesktopWindow } from "../types"
 import { useFullscreen } from "../useFullscreen"
+import { useWallpaperStyle } from "../useWallpaperStyle"
 
 const mobileLauncherPageSize = 20
-const mobileDockApps = ["data", "about", "settings"] as const
 
 function activeWindows(windows: DesktopWindow[]) {
     return windows.filter((window) => window.status !== "closing")
@@ -47,54 +37,6 @@ function chunkItems<T>(items: T[], size: number): T[][] {
         chunks.push(items.slice(index, index + size))
     }
     return chunks
-}
-
-function appToDesktopItem(app: DesktopApp): MobileLauncherItem {
-    return {
-        id: `app:${app.id}`,
-        appId: app.id,
-        label: app.name,
-        icon: app.icon,
-        kind: "app",
-    }
-}
-
-function fileToDesktopItem(file: DesktopFile): MobileLauncherItem {
-    return {
-        id: `file:${file.id}`,
-        fileId: file.id,
-        label: file.name,
-        icon: file.icon || (file.kind === "folder" ? <FcOpenedFolder size={30} /> : <FcFile size={30} />),
-        kind: "file",
-        fileKind: file.kind,
-    }
-}
-
-function getMobileDockItems(apps: DesktopApp[], files: DesktopFile[]): MobileLauncherItem[] {
-    const appMap = new Map(apps.map((app) => [app.id, app]))
-    const dataFolder = files.find((file) => file.kind === "folder" && file.name.toLowerCase() === "data")
-    const dockItems: MobileLauncherItem[] = []
-
-    for (const id of mobileDockApps) {
-        if (id === "data" && dataFolder) {
-            dockItems.push({
-                ...fileToDesktopItem(dataFolder),
-                label: "Data",
-                icon: dataFolder.icon || <FcDataSheet size={32} />,
-            })
-            continue
-        }
-
-        const app = appMap.get(id)
-        if (!app) continue
-
-        dockItems.push({
-            ...appToDesktopItem(app),
-            icon: app.icon || (id === "about" ? <FcInfo size={32} /> : <FcSettings size={32} />),
-        })
-    }
-
-    return dockItems
 }
 
 function isWindowDataRecord(data: unknown): data is Record<string, unknown> {
@@ -271,6 +213,7 @@ export function MobileShell() {
         windows,
         workspaceRef,
     } = useDesktop()
+    const wallpaperStyle = useWallpaperStyle()
     const items = useMemo(() => getDesktopItems(apps, files), [apps, files])
     const openWindows = activeWindows(windows)
 
@@ -296,6 +239,7 @@ export function MobileShell() {
     return (
         <div
             className={`desktop-ui desktop-ui--mobile desktop-ui--wallpaper-${wallpaper} fixed inset-0 flex flex-col overscroll-none [-webkit-tap-highlight-color:transparent] text-desk-text select-none`}
+            style={wallpaperStyle}
         >
             <main className="desktop-ui__mobile-workspace" ref={workspaceRef}>
                 {focusedWindow ? (
@@ -303,6 +247,7 @@ export function MobileShell() {
                 ) : (
                     <MobileLauncher
                         apps={apps}
+                        dockEntries={settings.mobileDock}
                         files={files}
                         focusedWindow={focusedWindow}
                         items={items}
@@ -326,6 +271,7 @@ export function MobileShell() {
 
 interface MobileLauncherProps {
     apps: DesktopApp[]
+    dockEntries?: DesktopDockEntry[]
     focusedWindow?: DesktopWindow
     files: DesktopFile[]
     items: DesktopItem[]
@@ -337,6 +283,7 @@ interface MobileLauncherProps {
 
 function MobileLauncher({
     apps,
+    dockEntries,
     focusedWindow,
     files,
     items,
@@ -347,7 +294,7 @@ function MobileLauncher({
 }: MobileLauncherProps) {
     const [activePageIndex, setActivePageIndex] = useState(0)
     const [searchQuery, setSearchQuery] = useState("")
-    const dockItems = useMemo(() => getMobileDockItems(apps, files), [apps, files])
+    const dockItems = useMemo(() => getDockItems(dockEntries, apps, files), [apps, dockEntries, files])
     const dockItemIds = useMemo(() => new Set(dockItems.map((item) => item.id)), [dockItems])
     const launcherItems = useMemo(
         () => sortMobileItems(items.filter((item) => !dockItemIds.has(item.id)) as MobileLauncherItem[]),
@@ -393,7 +340,7 @@ function MobileLauncher({
                 }
             />
 
-            <div className="desktop-ui__mobile-spotlight" role="search">
+            <div className="desktop-ui__field desktop-ui__mobile-spotlight" role="search">
                 <LuSearch size={15} aria-hidden="true" />
                 <input
                     type="search"

@@ -16,7 +16,6 @@ import { useDesktop } from "../DesktopContext"
 import type { DesktopMenu, DesktopMenuItem } from "../menuTypes"
 import type { DesktopFile } from "../types"
 import { useFullscreen } from "../useFullscreen"
-import { desktopWallpapers } from "../wallpapers"
 
 function Clock() {
     const time = new Intl.DateTimeFormat(undefined, {
@@ -40,11 +39,12 @@ export function Taskbar() {
         openFile,
         settings,
         setActiveWindowsPanelOpen,
-        setTheme,
+        setColorScheme,
         setWallpaper,
         snapWindow,
-        theme,
+        colorScheme,
         wallpaper,
+        wallpapers,
         wifiEnabled,
         setWifiEnabled,
         windows,
@@ -79,17 +79,17 @@ export function Taskbar() {
                 {
                     type: "submenu",
                     label: "Theme",
-                    icon: theme === "light" ? <FcLandscape size={14} /> : <FcNightLandscape size={14} />,
+                    icon: colorScheme === "light" ? <FcLandscape size={14} /> : <FcNightLandscape size={14} />,
                     items: [
                         {
                             label: "Light",
-                            icon: theme === "light" ? <FcCheckmark size={14} /> : undefined,
-                            onSelect: () => setTheme("light"),
+                            icon: colorScheme === "light" ? <FcCheckmark size={14} /> : undefined,
+                            onSelect: () => setColorScheme("light"),
                         },
                         {
                             label: "Dark",
-                            icon: theme === "dark" ? <FcCheckmark size={14} /> : undefined,
-                            onSelect: () => setTheme("dark"),
+                            icon: colorScheme === "dark" ? <FcCheckmark size={14} /> : undefined,
+                            onSelect: () => setColorScheme("dark"),
                         },
                     ],
                 },
@@ -97,7 +97,7 @@ export function Taskbar() {
                     type: "submenu",
                     label: "Wallpaper",
                     icon: <FcViewDetails size={14} />,
-                    items: desktopWallpapers.map((candidate) => ({
+                    items: wallpapers.map((candidate) => ({
                         label: candidate.label,
                         icon: wallpaper === candidate.id ? <FcCheckmark size={14} /> : undefined,
                         onSelect: () => setWallpaper(candidate.id),
@@ -191,9 +191,9 @@ export function Taskbar() {
                     className="desktop-ui__icon-button"
                     type="button"
                     aria-label="Toggle theme"
-                    onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+                    onClick={() => setColorScheme(colorScheme === "light" ? "dark" : "light")}
                 >
-                    {theme === "light" ? <FcNightLandscape size={16} /> : <FcLandscape size={16} />}
+                    {colorScheme === "light" ? <FcNightLandscape size={16} /> : <FcLandscape size={16} />}
                 </button>
                 <button
                     className="desktop-ui__icon-button desktop-ui__windows-count"

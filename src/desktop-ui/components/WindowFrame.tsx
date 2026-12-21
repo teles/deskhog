@@ -181,6 +181,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                 tabIndex={-1}
                 className={[
                     "desktop-ui__window",
+                    isFocused ? "is-focused" : "",
                     window.isMaximized ? "is-maximized" : "",
                     isClosing ? "is-closing" : "",
                     isMaximizeTransition ? "is-maximizing" : "",
@@ -254,6 +255,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                         <button
                             title="Snap left"
                             className="desktop-ui__icon-button"
+                            data-control="snap-left"
                             disabled={isClosing}
                             onClick={() => snapWindow(window.id, "left")}
                             type="button"
@@ -263,6 +265,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                         <button
                             title="Snap right"
                             className="desktop-ui__icon-button"
+                            data-control="snap-right"
                             disabled={isClosing}
                             onClick={() => snapWindow(window.id, "right")}
                             type="button"
@@ -272,6 +275,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                         <button
                             title="Minimize"
                             className="desktop-ui__icon-button"
+                            data-control="minimize"
                             disabled={isClosing}
                             onClick={() => minimizeWindow(window.id)}
                             type="button"
@@ -281,6 +285,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                         <button
                             title="Maximize"
                             className="desktop-ui__icon-button"
+                            data-control={window.isMaximized ? "restore" : "maximize"}
                             disabled={isClosing}
                             onClick={() => maximizeWindow(window.id)}
                             type="button"
@@ -290,6 +295,7 @@ export function WindowFrame({ window }: WindowFrameProps) {
                         <button
                             title="Close"
                             className="desktop-ui__icon-button is-danger"
+                            data-control="close"
                             disabled={isClosing}
                             onClick={() => closeWindow(window.id)}
                             type="button"

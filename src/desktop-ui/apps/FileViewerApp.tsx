@@ -273,7 +273,7 @@ export function FileViewerApp({ windowId, data }: DesktopAppProps<FileViewerData
     if (file.kind === "pdf" && file.url) {
         return (
             <iframe
-                className="desktop-ui__iframe-viewer w-full h-full border-0 bg-white"
+                className="desktop-ui__iframe-viewer w-full h-full border-0 bg-desk-document"
                 src={file.url}
                 title={file.name}
             />

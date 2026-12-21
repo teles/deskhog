@@ -16,11 +16,20 @@ export { defineApp } from "./types"
 export { getFileSelectionRange, mergeFileSelection, toggleFileSelection, uniqueSelection } from "./fileSelection"
 export { inferFileKind, listFiles, normalizeFileTree, searchFiles, sortFiles } from "./fileTree"
 export { resolveFileViewer } from "./fileViewers"
-export { desktopWallpapers, isDesktopWallpaper } from "./wallpapers"
+export {
+    defineDesktopWallpaper,
+    desktopWallpapers,
+    findDesktopWallpaper,
+    getWallpaperStyle,
+    isDesktopWallpaper,
+    resolveWallpaperBackground,
+} from "./wallpapers"
+export { appToDesktopItem, fileToDesktopItem, getDesktopItems, getDockItems, resolveDesktopItem } from "./desktopItems"
 export { windowCloseAnimationMs, windowReducer } from "./windowReducer"
 export { createWindowId } from "./utils"
 export { useFullscreen } from "./useFullscreen"
 export { useMediaQuery } from "./useMediaQuery"
+export { useWallpaperStyle } from "./useWallpaperStyle"
 export type { ResponsiveDesktopShellProps } from "./components/ResponsiveDesktopShell"
 export type { DesktopWallpaperOption } from "./wallpapers"
 export type { DesktopProviderProps } from "./DesktopProvider"
@@ -33,12 +42,15 @@ export type {
     DesktopMenuSubmenuItem,
 } from "./menuTypes"
 export type {
+    BuiltInDesktopWallpaper,
     DesktopApp,
     DesktopAppProps,
+    DesktopColorScheme,
     DesktopContextMenuApi,
     DesktopContextMenuFactory,
     DesktopContextMenus,
     DesktopContextMenuTarget,
+    DesktopDockEntry,
     DesktopFile,
     DesktopFileComponentProps,
     DesktopFileInput,
@@ -52,9 +64,11 @@ export type {
     DesktopSettings,
     DesktopSize,
     DesktopWallpaper,
+    DesktopWallpaperDefinition,
     DesktopWindow,
     DesktopWindowStatus,
     OpenWindowInput,
+    ResolvedDesktopSettings,
 } from "./types"
 export type { DesktopAppDefinition, DesktopContentRegistry, DesktopFileDefinition, DesktopIconInput } from "./content"
 export type { DesktopContextValue } from "./DesktopContext"

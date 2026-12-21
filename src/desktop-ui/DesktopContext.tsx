@@ -1,14 +1,16 @@
 import { createContext, useContext } from "react"
 import type {
     DesktopApp,
+    DesktopColorScheme,
     DesktopContextMenus,
     DesktopFile,
     DesktopFileViewerDefinition,
     DesktopFileViewerMap,
-    DesktopSettings,
     DesktopWallpaper,
+    DesktopWallpaperDefinition,
     DesktopWindow,
     OpenWindowInput,
+    ResolvedDesktopSettings,
 } from "./types"
 
 export interface DesktopContextValue {
@@ -17,11 +19,17 @@ export interface DesktopContextValue {
     fileViewers: DesktopFileViewerMap
     fileViewerRegistry: DesktopFileViewerDefinition[]
     contextMenus: DesktopContextMenus
-    settings: Required<DesktopSettings>
-    theme: "light" | "dark"
+    settings: ResolvedDesktopSettings
+    colorScheme: DesktopColorScheme
+    /** @deprecated Use `colorScheme`. In the next minor version `theme` becomes the active theme id. */
+    theme: DesktopColorScheme
     wallpaper: DesktopWallpaper
+    /** Wallpapers registered with the provider. */
+    wallpapers: DesktopWallpaperDefinition[]
     wifiEnabled: boolean
-    setTheme: (theme: "light" | "dark") => void
+    setColorScheme: (colorScheme: DesktopColorScheme) => void
+    /** @deprecated Use `setColorScheme`. In the next minor version `setTheme` selects a theme by id. */
+    setTheme: (colorScheme: DesktopColorScheme) => void
     setWallpaper: (wallpaper: DesktopWallpaper) => void
     setWifiEnabled: (enabled: boolean) => void
     windows: DesktopWindow[]

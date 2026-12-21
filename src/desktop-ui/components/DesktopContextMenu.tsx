@@ -15,7 +15,6 @@ import { useDesktop } from "../DesktopContext"
 import type { DesktopMenuItem } from "../menuTypes"
 import type { DesktopContextMenuTarget, DesktopPoint } from "../types"
 import { getOverflowOffset } from "../utils"
-import { desktopWallpapers } from "../wallpapers"
 
 interface DesktopContextMenuProps {
     x: number
@@ -47,10 +46,11 @@ export function DesktopContextMenu({
         openApp,
         openFile,
         setActiveWindowsPanelOpen,
-        setTheme,
+        setColorScheme,
         setWallpaper,
-        theme,
+        colorScheme,
         wallpaper,
+        wallpapers,
         windows,
         workspaceRef,
     } = desktop
@@ -189,13 +189,13 @@ export function DesktopContextMenu({
             {
                 type: "submenu",
                 label: "Theme",
-                icon: theme === "light" ? <FcLandscape size={14} /> : <FcNightLandscape size={14} />,
+                icon: colorScheme === "light" ? <FcLandscape size={14} /> : <FcNightLandscape size={14} />,
                 items: [
                     {
                         label: "Light",
                         icon: <FcLandscape size={14} />,
                         onSelect: () => {
-                            setTheme("light")
+                            setColorScheme("light")
                             onClose()
                         },
                     },
@@ -203,7 +203,7 @@ export function DesktopContextMenu({
                         label: "Dark",
                         icon: <FcNightLandscape size={14} />,
                         onSelect: () => {
-                            setTheme("dark")
+                            setColorScheme("dark")
                             onClose()
                         },
                     },
@@ -213,7 +213,7 @@ export function DesktopContextMenu({
                 type: "submenu",
                 label: "Wallpaper",
                 icon: <FcViewDetails size={14} />,
-                items: desktopWallpapers.map((candidate) => ({
+                items: wallpapers.map((candidate) => ({
                     label: candidate.label,
                     icon: wallpaper === candidate.id ? <FcViewDetails size={14} /> : undefined,
                     onSelect: () => {
@@ -276,11 +276,12 @@ export function DesktopContextMenu({
         openApp,
         openFile,
         setActiveWindowsPanelOpen,
-        setTheme,
+        setColorScheme,
         setWallpaper,
         target,
-        theme,
+        colorScheme,
         wallpaper,
+        wallpapers,
         activeWindows.length,
     ])
 

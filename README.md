@@ -15,7 +15,7 @@ auth, analytics, or serverless concerns.
 - Dock for pinned apps and open windows
 - Built-in file explorer and file viewer apps
 - Support for text, markdown, image, PDF, audio, video, URL/iframe, folders, and custom component files
-- Theme toggle and a neutral OS-style shell
+- Light and dark color schemes driven by CSS tokens, and wallpapers registered as data
 - Responsive desktop/mobile shell presentations over the same provider state, including a paged mobile launcher and pinned app dock
 
 ## Commands
@@ -48,7 +48,9 @@ export function App() {
 }
 ```
 
-See `src/desktop-content/registry.tsx` and `src/desktop-content/items` for a complete registry example.
+See `src/desktop-content/registry.tsx` and `src/desktop-content/items` for a complete registry example,
+and `src/desktop-content/settings.tsx` for the site configuration. The library docs live in
+`src/desktop-ui/README.md`; the planned theme system is described in `docs/theme-contract.md`.
 
 ## Project structure
 
@@ -57,8 +59,8 @@ src/
   desktop-ui/          Reusable library
     apps/              Built-in apps: file explorer and file viewer
     components/        Shell, taskbar, dock, desktop icons, window frame
-  desktop-content/     Markdown/TSX desktop entries and content registry
-  App.tsx              Demo composition
+  desktop-content/     Demo data: Markdown/TSX desktop entries, content registry, site settings
+  App.tsx              Demo composition: wires the content into the provider
 ```
 
 ## Keyboard shortcuts

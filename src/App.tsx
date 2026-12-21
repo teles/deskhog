@@ -1,5 +1,6 @@
 import { DesktopProvider, ResponsiveDesktopShell } from "./desktop-ui"
 import { desktopApps, desktopContextMenus, desktopFiles, desktopFileViewers } from "./desktop-content/registry"
+import { desktopSettings } from "./desktop-content/settings"
 
 export default function App() {
     return (
@@ -8,12 +9,7 @@ export default function App() {
             contextMenus={desktopContextMenus}
             fileViewerRegistry={desktopFileViewers}
             files={desktopFiles}
-            settings={{
-                title: "Teles OS",
-                storageKey: "web-desktop-ui-demo",
-                wallpaper: "misty-valley",
-                openOnSingleClick: false,
-            }}
+            settings={desktopSettings}
         >
             <ResponsiveDesktopShell />
         </DesktopProvider>

@@ -2,7 +2,10 @@ import type { ComponentType, ReactNode } from "react"
 import type { DesktopMenuItem } from "./menuTypes"
 
 export type DesktopFileKind = "folder" | "text" | "markdown" | "image" | "pdf" | "audio" | "video" | "url" | "component"
-export type DesktopWallpaper =
+export type DesktopColorScheme = "light" | "dark"
+
+/** Built-in wallpaper ids shipped with the library. */
+export type BuiltInDesktopWallpaper =
     | "aurora"
     | "grid"
     | "solid"
@@ -12,6 +15,21 @@ export type DesktopWallpaper =
     | "winter-river"
     | "fjord-lake"
     | "mono-mountain"
+
+/** A wallpaper id: one of the built-ins or any id registered through `DesktopProvider`'s `wallpapers` prop. */
+// `string & {}` accepts any id while keeping editor autocompletion for the built-in ones.
+export type DesktopWallpaper = BuiltInDesktopWallpaper | (string & {})
+
+export interface DesktopWallpaperDefinition {
+    id: DesktopWallpaper
+    label: string
+    description?: string
+    /**
+     * CSS `background` shorthand. It may use `--desktop-*` tokens. Pass an object to use a different
+     * background per color scheme.
+     */
+    background: string | Record<DesktopColorScheme, string>
+}
 
 export interface DesktopFileComponentProps {
     file: DesktopFile
@@ -145,10 +163,15 @@ export interface DesktopContextMenuApi {
     files: DesktopFile[]
     windows: DesktopWindow[]
     focusedWindow?: DesktopWindow
-    theme: "light" | "dark"
+    colorScheme: DesktopColorScheme
+    /** @deprecated Use `colorScheme`. In the next minor version `theme` becomes the active theme id. */
+    theme: DesktopColorScheme
     wallpaper: DesktopWallpaper
+    wallpapers: DesktopWallpaperDefinition[]
     wifiEnabled: boolean
-    setTheme: (theme: "light" | "dark") => void
+    setColorScheme: (colorScheme: DesktopColorScheme) => void
+    /** @deprecated Use `setColorScheme`. In the next minor version `setTheme` selects a theme by id. */
+    setTheme: (colorScheme: DesktopColorScheme) => void
     setWallpaper: (wallpaper: DesktopWallpaper) => void
     setWifiEnabled: (enabled: boolean) => void
     openWindow: (input: OpenWindowInput) => DesktopWindow | undefined
@@ -174,16 +197,37 @@ export interface DesktopContextMenus {
     window?: DesktopContextMenuFactory<Extract<DesktopContextMenuTarget, { type: "window" }>>
 }
 
+/**
+ * An entry in the mobile dock: an item id such as `"app:settings"` or `"file:data"`, or an object that
+ * also overrides the label or icon shown in the dock.
+ */
+export type DesktopDockEntry = string | { id: string; label?: string; icon?: ReactNode }
+
 export interface DesktopSettings {
     title?: string
     storageKey?: string
-    initialTheme?: "light" | "dark"
+    /** Color scheme on the first visit. Defaults to `"light"`. */
+    initialColorScheme?: DesktopColorScheme
+    /** @deprecated Use `initialColorScheme`. In the next minor version `initialTheme` selects a theme by id. */
+    initialTheme?: DesktopColorScheme
+    /** Wallpaper id on the first visit. */
     wallpaper?: DesktopWallpaper
     openOnSingleClick?: boolean
     persistence?: boolean | DesktopPersistenceSettings
+    /**
+     * Items pinned to the mobile dock, in order. Defaults to the first four apps shown in the taskbar.
+     * Ids use the `app:<appId>` and `file:<fileId>` format.
+     */
+    mobileDock?: DesktopDockEntry[]
 }
 
+/** Settings after defaults are applied, as exposed by `useDesktop().settings`. */
+export type ResolvedDesktopSettings = Required<Omit<DesktopSettings, "mobileDock">> &
+    Pick<DesktopSettings, "mobileDock">
+
 export interface DesktopPersistenceSettings {
+    colorScheme?: boolean
+    /** @deprecated Use `colorScheme`. */
     theme?: boolean
     wallpaper?: boolean
     windows?: boolean

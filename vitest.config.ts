@@ -4,6 +4,8 @@ export default defineConfig({
     test: {
         environment: "jsdom",
         include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
+        // Lets __tests__/styles.test.ts read the stylesheet source with `?raw`; other CSS stays stubbed.
+        css: { include: [/desktop-ui\/styles\.css/] },
         coverage: {
             provider: "v8",
             reporter: ["text", "html", "lcov"],

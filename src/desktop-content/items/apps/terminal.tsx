@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import {
     defineDesktopApp,
-    desktopWallpapers,
-    isDesktopWallpaper,
+    findDesktopWallpaper,
     useDesktop,
     type DesktopFile,
     type DesktopWindow,
@@ -44,7 +43,6 @@ const commands = [
     "windows",
 ]
 
-const wallpaperNames = desktopWallpapers.map((wallpaper) => wallpaper.id)
 const quickCommands = ["help", "apps", "files", "theme", "wallpaper"]
 
 const welcomeBanner = String.raw``
@@ -159,10 +157,11 @@ function TerminalApp() {
         openApp,
         openFile,
         restoreWindow,
-        setTheme,
+        colorScheme,
+        setColorScheme,
         setWallpaper,
-        theme,
         wallpaper,
+        wallpapers,
         windows,
     } = useDesktop()
     const [cwd, setCwd] = useState<DesktopFile[]>([])
@@ -404,15 +403,15 @@ function TerminalApp() {
             }
 
             case "theme":
-                if (!args[0]) return [nextLine("normal", `Theme: ${theme}`)]
+                if (!args[0]) return [nextLine("normal", `Theme: ${colorScheme}`)]
                 if (args[0] !== "light" && args[0] !== "dark") return [nextLine("error", "Usage: theme light|dark")]
-                setTheme(args[0])
+                setColorScheme(args[0])
                 return [nextLine("success", `Theme set to ${args[0]}.`)]
 
             case "wallpaper":
                 if (!args[0]) return [nextLine("normal", `Wallpaper: ${wallpaper}`)]
-                if (!isDesktopWallpaper(args[0])) {
-                    return [nextLine("error", `Usage: wallpaper ${wallpaperNames.join("|")}`)]
+                if (!findDesktopWallpaper(wallpapers, args[0])) {
+                    return [nextLine("error", `Usage: wallpaper ${wallpapers.map((option) => option.id).join("|")}`)]
                 }
                 setWallpaper(args[0])
                 return [nextLine("success", `Wallpaper set to ${args[0]}.`)]
@@ -618,10 +617,14 @@ function TerminalApp() {
                     execute()
                 }}
             >
-                <div className="desktop-ui__terminal-quick-actions" aria-label="Common commands">
+                <div
+                    className="hidden in-[.desktop-ui--mobile]:flex gap-1.5 mb-2 overflow-x-auto pb-px"
+                    aria-label="Common commands"
+                >
                     {quickCommands.map((command) => (
                         <button
                             key={command}
+                            className="min-h-8 flex-none border border-[#1f3a32] rounded-full bg-[#0d231a] px-2.5 text-[12px] text-[#86efac] cursor-pointer hover:border-[#34d399] hover:bg-[#123124] focus-visible:border-[#34d399] focus-visible:bg-[#123124]"
                             type="button"
                             onClick={() => {
                                 setInput(command)
