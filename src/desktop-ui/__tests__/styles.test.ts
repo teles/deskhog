@@ -5,6 +5,7 @@ import aeroSource from "../themes/aero.css?raw"
 import bevelSource from "../themes/bevel.css?raw"
 import bitmapSource from "../themes/bitmap.css?raw"
 import flatSource from "../themes/flat.css?raw"
+import terminalSource from "../themes/terminal.css?raw"
 
 const stripComments = (value: string) => value.replace(/\/\*[\s\S]*?\*\//g, "")
 const css = stripComments(source)
@@ -13,6 +14,7 @@ const themeSources: Record<string, string> = {
     bevel: bevelSource,
     bitmap: bitmapSource,
     flat: flatSource,
+    terminal: terminalSource,
 }
 
 /** Splits the stylesheet into top-level blocks: the selector or at-rule prelude and its body. */
@@ -42,6 +44,13 @@ function topLevelBlocks(source: string) {
     }
 
     return blocks
+}
+
+/** Theme rules, looking inside `@media` and `@supports`. `@keyframes` blocks are returned as they are. */
+function themeRules(source: string): Array<{ prelude: string; body: string }> {
+    return topLevelBlocks(source).flatMap((block) =>
+        /^@(media|supports)\b/.test(block.prelude) ? themeRules(block.body) : [block]
+    )
 }
 
 const baseTokenPreludes = [":where(:root)", ':where(:root[data-desktop-color-scheme="dark"])']
@@ -91,8 +100,16 @@ describe("theme stylesheets", () => {
 
     for (const [id, themeSource] of Object.entries(themeSources)) {
         const scope = `:root[data-desktop-theme="${id}"]`
-        const themeBlocks = topLevelBlocks(stripComments(themeSource))
+        const keyframesPrefix = `@keyframes desktop-ui-${id}-`
+        const allBlocks = themeRules(stripComments(themeSource))
+        const themeBlocks = allBlocks.filter((block) => !block.prelude.startsWith("@keyframes"))
         const themeTokenPreludes = new Set([scope, `${scope}[data-desktop-color-scheme="dark"]`])
+
+        it(`prefixes ${id} keyframes with the theme id`, () => {
+            const keyframes = allBlocks.filter((block) => block.prelude.startsWith("@keyframes"))
+            expect(keyframes.filter((block) => !block.prelude.startsWith(keyframesPrefix))).toEqual([])
+            expect(rawColorDeclarations(keyframes)).toEqual([])
+        })
 
         it(`scopes every ${id} rule to the theme`, () => {
             const unscoped = themeBlocks

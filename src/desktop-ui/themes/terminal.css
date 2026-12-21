@@ -1,0 +1,280 @@
+/* ─── Theme: Terminal (hidden) ──────────────────────────────────────────────── */
+/* Green phosphor on black: monospace everywhere, a faint glow and scanlines, inverse-video selection, and
+   window titles set into the top border with bracketed text controls. */
+:root[data-desktop-theme="terminal"] {
+    color-scheme: dark;
+
+    /* Theme helpers */
+    --desktop-terminal-glow: 0 0 3px rgba(92, 255, 143, 0.45);
+    --desktop-terminal-scanline: rgba(0, 0, 0, 0.22);
+    --desktop-terminal-dim: #1d5c33;
+
+    --desktop-font: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --desktop-font-mono: var(--desktop-font);
+    --desktop-font-display: var(--desktop-font);
+    --desktop-font-size: 13px;
+
+    --desktop-bg: #000000;
+    --desktop-bg-strong: #000000;
+    --desktop-bg-soft: #03120a;
+    --desktop-panel: #010502;
+    --desktop-panel-strong: #000000;
+    --desktop-line: #5cff8f;
+    --desktop-border: #1d5c33;
+    --desktop-border-strong: #2fa85a;
+    --desktop-text: #5cff8f;
+    --desktop-muted: #2fa85a;
+    --desktop-accent: #5cff8f;
+    --desktop-accent-soft: rgba(92, 255, 143, 0.14);
+    --desktop-accent-text: #000000;
+    --desktop-danger: #ffb347;
+    --desktop-danger-text: #000000;
+    --desktop-brand: transparent;
+    --desktop-brand-text: #5cff8f;
+
+    --desktop-border-width: 1px;
+    --desktop-radius: 0;
+    --desktop-radius-control: 0;
+    --desktop-radius-menu: 0;
+    --desktop-radius-pill: 0;
+
+    --desktop-shadow-color: transparent;
+    --desktop-shadow: none;
+    --desktop-shadow-inactive: none;
+    --desktop-shadow-menu: none;
+    --desktop-shadow-control: none;
+    --desktop-overlay: rgba(0, 0, 0, 0.7);
+    --desktop-document-bg: #010502;
+
+    --desktop-selection-bg: #5cff8f;
+    --desktop-selection-text: #000000;
+    --desktop-focus-ring: #5cff8f;
+
+    --desktop-taskbar-bg: #000000;
+    --desktop-taskbar-border: #2fa85a;
+    --desktop-taskbar-height: 30px;
+    --desktop-brand-border: transparent;
+    --desktop-brand-shadow: none;
+    --desktop-brand-mark-bg: #5cff8f;
+    --desktop-brand-mark-shadow: none;
+    --desktop-brand-mark-radius: 0;
+
+    --desktop-button-bg: #000000;
+    --desktop-button-bg-hover: #03120a;
+    --desktop-button-border: #2fa85a;
+    --desktop-button-shadow: none;
+    --desktop-button-pressed-offset: 0 0;
+    --desktop-button-primary-bg: #5cff8f;
+    --desktop-button-primary-text: #000000;
+
+    --desktop-window-bg: #000000;
+    --desktop-window-border: #5cff8f;
+    --desktop-window-body-bg: #000000;
+    --desktop-menu-border: #5cff8f;
+    --desktop-titlebar-bg: #000000;
+    --desktop-titlebar-text: #5cff8f;
+    --desktop-titlebar-bg-inactive: #000000;
+    --desktop-titlebar-text-inactive: #2fa85a;
+    /* A rule through the middle of the title bar; the title and controls sit on it with a black box. */
+    --desktop-titlebar-pattern: linear-gradient(
+        180deg,
+        transparent calc(50% - 0.5px),
+        #5cff8f calc(50% - 0.5px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+    );
+    --desktop-titlebar-pattern-inactive: linear-gradient(
+        180deg,
+        transparent calc(50% - 0.5px),
+        #1d5c33 calc(50% - 0.5px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+    );
+    --desktop-titlebar-border: transparent;
+    --desktop-titlebar-height: 26px;
+    --desktop-title-size: 13px;
+    --desktop-title-weight: 700;
+    --desktop-title-bg: #000000;
+    --desktop-title-padding: 0 4px;
+
+    --desktop-control-size: 20px;
+    --desktop-control-radius: 0;
+    --desktop-control-bg: #000000;
+    --desktop-control-text: currentColor;
+    --desktop-control-border: transparent;
+    --desktop-control-close-bg: #000000;
+    --desktop-control-close-text: currentColor;
+
+    --desktop-icon-color: #5cff8f;
+    --desktop-icon-ink: #5cff8f;
+    --desktop-icon-stroke: 1.75;
+    --desktop-icon-tile-radius: 0;
+    --desktop-icon-tile-shadow: none;
+    --desktop-icon-label-bg: transparent;
+    --desktop-icon-label-text: #5cff8f;
+    --desktop-icon-label-bg-selected: #5cff8f;
+    --desktop-icon-label-text-selected: #000000;
+    --desktop-icon-label-radius: 0;
+
+    --desktop-dock-bg: #000000;
+    --desktop-dock-border: #2fa85a;
+    --desktop-dock-shadow: none;
+    --desktop-dock-radius: 0;
+
+    --desktop-mobile-dock-radius: 0;
+    --desktop-mobile-label-shadow: none;
+    --desktop-mobile-icon-bg: #000000;
+    --desktop-mobile-icon-border: #2fa85a;
+    --desktop-mobile-icon-shadow: none;
+    --desktop-mobile-icon-shadow-active: none;
+    --desktop-mobile-badge-shadow: none;
+    --desktop-mobile-spotlight-shadow: none;
+    --desktop-mobile-dock-shadow: none;
+    --desktop-mobile-dot-shadow: none;
+    --desktop-mobile-indicator-shadow: none;
+    --desktop-mobile-sheet-shadow: none;
+}
+
+/* Phosphor glow on all text, and scanlines over everything. */
+:root[data-desktop-theme="terminal"] .desktop-ui {
+    text-shadow: var(--desktop-terminal-glow);
+    scrollbar-color: var(--desktop-border-strong) var(--desktop-panel);
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, var(--desktop-terminal-scanline) 0 1px, transparent 1px 3px);
+}
+
+/* The brand mark is a blinking block cursor. */
+:root[data-desktop-theme="terminal"] .desktop-ui__brand-mark {
+    width: 8px;
+    height: 14px;
+    animation: desktop-ui-terminal-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes desktop-ui-terminal-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root[data-desktop-theme="terminal"] .desktop-ui__brand-mark {
+        animation: none;
+    }
+}
+
+/* Title in brackets, set into the top border. */
+:root[data-desktop-theme="terminal"] .desktop-ui__window-title strong::before {
+    content: "[ ";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__window-title strong::after {
+    content: " ]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__window-title-icon {
+    display: none;
+}
+
+/* Controls are bracketed characters on the border: [<] [>] [_] [□] [x]. */
+:root[data-desktop-theme="terminal"] .desktop-ui__window-controls,
+:root[data-desktop-theme="terminal"] .desktop-ui__window-menu {
+    gap: 0;
+    padding: 0 2px;
+    background: var(--desktop-title-bg);
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__window-controls .desktop-ui__icon-button,
+:root[data-desktop-theme="terminal"] .desktop-ui__window-menu .desktop-ui__icon-button {
+    width: auto;
+    padding: 0 2px;
+    font-family: var(--desktop-font-mono);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__window-controls .desktop-ui__icon--inline,
+:root[data-desktop-theme="terminal"] .desktop-ui__window-menu .desktop-ui__icon--inline {
+    display: none;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__window-controls .desktop-ui__icon-button::before,
+:root[data-desktop-theme="terminal"] .desktop-ui__window-menu .desktop-ui__icon-button::before {
+    content: "[=]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__icon-button[data-control="snap-left"]::before {
+    content: "[<]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__icon-button[data-control="snap-right"]::before {
+    content: "[>]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__icon-button[data-control="minimize"]::before {
+    content: "[_]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__icon-button[data-control="maximize"]::before {
+    content: "[□]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__icon-button[data-control="restore"]::before {
+    content: "[▫]";
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__icon-button[data-control="close"]::before {
+    content: "[x]";
+}
+
+/* Inverse video on hover, like a highlighted menu item. */
+:root[data-desktop-theme="terminal"] .desktop-ui__window-controls .desktop-ui__icon-button:not(:disabled):hover,
+:root[data-desktop-theme="terminal"] .desktop-ui__window-menu .desktop-ui__icon-button:not(:disabled):hover {
+    background: var(--desktop-selection-bg);
+    color: var(--desktop-selection-text);
+    text-shadow: none;
+    filter: none;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__window:not(.is-focused) .desktop-ui__window-controls,
+:root[data-desktop-theme="terminal"] .desktop-ui__window:not(.is-focused) .desktop-ui__window-menu {
+    visibility: hidden;
+}
+
+/* Buttons, menus, and selected labels invert instead of tinting. */
+:root[data-desktop-theme="terminal"] .desktop-ui__button:not(:disabled):hover {
+    border-color: var(--desktop-line);
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__menu-trigger:hover,
+:root[data-desktop-theme="terminal"] .desktop-ui__menu-trigger.is-active,
+:root[data-desktop-theme="terminal"] .desktop-ui__menu-root:focus-within > .desktop-ui__menu-trigger,
+:root[data-desktop-theme="terminal"] .desktop-ui__desktop-icon.is-selected .desktop-ui__desktop-icon-label,
+:root[data-desktop-theme="terminal"] .desktop-ui__option[aria-checked="true"] .desktop-ui__option-label {
+    text-shadow: none;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__option[aria-checked="true"] .desktop-ui__option-label {
+    justify-self: start;
+    padding: 0 4px;
+    background: var(--desktop-selection-bg);
+    color: var(--desktop-selection-text);
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__desktop-icon-glyph {
+    filter: none;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__desktop-icon.is-selected .desktop-ui__icon--tile {
+    background: var(--desktop-selection-bg);
+    color: var(--desktop-selection-text);
+    filter: none;
+}
+
+:root[data-desktop-theme="terminal"] .desktop-ui__clock {
+    font-family: var(--desktop-font-mono);
+}

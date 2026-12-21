@@ -44,6 +44,7 @@ const defaultSettings = {
     storageKey: "web-desktop-ui",
     initialColorScheme: "light",
     openOnSingleClick: false,
+    allowThemeFromUrl: false,
     persistence: defaultPersistence,
 } satisfies ResolvedDesktopSettings
 

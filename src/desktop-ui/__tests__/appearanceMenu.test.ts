@@ -47,6 +47,16 @@ describe("getAppearanceMenuItems", () => {
         expect(setTheme).toHaveBeenCalledWith("mono")
     })
 
+    it("lists a hidden theme only while it is active", () => {
+        const labels = (items: DesktopMenuItem[]) =>
+            submenu(items, "Theme")?.items.map((item) => (item.type === "separator" ? "-" : item.label))
+        const active = menu({ theme: "secret", colorScheme: "dark", colorSchemes: ["dark"] })
+
+        expect(labels(menu())).not.toContain("Secret")
+        expect(labels(active)).toEqual(["Plain", "Mono (1984)", "Secret"])
+        expect(submenu(active, "Theme")?.items[2]).toMatchObject({ icon: "check" })
+    })
+
     it("leaves out submenus that would offer a single choice", () => {
         const items = menu({
             themes: [themes[0], themes[2]],

@@ -1,32 +1,8 @@
-import {
-    defineDesktopApp,
-    desktopWallpapers,
-    resolveWallpaperBackground,
-    useDesktop,
-    type DesktopThemeDefinition,
-} from "../../../desktop-ui"
-
-/** The default theme comes first, then the eras in chronological order. */
-function byEra(left: DesktopThemeDefinition, right: DesktopThemeDefinition) {
-    return (left.era ?? "").localeCompare(right.era ?? "")
-}
+import { DesktopThemePicker, DesktopWallpaperPicker, defineDesktopApp, useDesktop } from "../../../desktop-ui"
 
 function SettingsApp() {
-    const {
-        colorScheme,
-        colorSchemes,
-        settings,
-        setColorScheme,
-        setTheme,
-        setWallpaper,
-        theme,
-        themes,
-        wallpaper,
-        wallpapers,
-        windows,
-    } = useDesktop()
+    const { colorScheme, colorSchemes, settings, setColorScheme, windows } = useDesktop()
     const activeWindows = windows.filter((window) => window.status !== "closing")
-    const visibleThemes = themes.filter((candidate) => !candidate.hidden).sort(byEra)
 
     return (
         <div className="min-h-full bg-desk-panel-strong text-desk-text select-text">
@@ -48,50 +24,7 @@ function SettingsApp() {
                             Each theme is an era of desktop design. Theme, mode, and wallpaper are saved on this device.
                         </p>
                     </div>
-                    {visibleThemes.length > 1 && (
-                        <div
-                            className="grid gap-3"
-                            role="radiogroup"
-                            aria-label="Theme"
-                            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(118px, 1fr))" }}
-                        >
-                            {visibleThemes.map((candidate) => {
-                                const preview = (candidate.wallpapers ?? desktopWallpapers)[0]
-                                const isActive = theme === candidate.id
-
-                                return (
-                                    <button
-                                        aria-checked={isActive}
-                                        className={
-                                            isActive
-                                                ? "grid gap-2 rounded-desk border border-desk-accent bg-desk-accent-soft p-2 text-left"
-                                                : "grid gap-2 rounded-desk border border-desk-border bg-desk-bg-soft p-2 text-left hover:border-desk-border-strong"
-                                        }
-                                        key={candidate.id}
-                                        onClick={() => setTheme(candidate.id)}
-                                        role="radio"
-                                        type="button"
-                                    >
-                                        <span
-                                            className="block h-[64px] rounded-md border border-desk-border"
-                                            style={{
-                                                background: preview
-                                                    ? resolveWallpaperBackground(preview, candidate.colorSchemes[0])
-                                                    : undefined,
-                                            }}
-                                        />
-                                        <span className="grid gap-0.5">
-                                            <span className="text-[11px] font-semibold uppercase tracking-wide text-desk-muted">
-                                                {candidate.era ?? "Default"}
-                                            </span>
-                                            <strong>{candidate.label}</strong>
-                                            <span className="text-[12px] text-desk-muted">{candidate.description}</span>
-                                        </span>
-                                    </button>
-                                )
-                            })}
-                        </div>
-                    )}
+                    <DesktopThemePicker />
                     {colorSchemes.length > 1 && (
                         <div className="flex flex-wrap gap-2">
                             {colorSchemes.map((candidate) => (
@@ -115,30 +48,7 @@ function SettingsApp() {
 
                 <section className="grid gap-3">
                     <h2 className="m-0 text-[15px]">Wallpaper</h2>
-                    <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
-                        {wallpapers.map((candidate) => (
-                            <button
-                                aria-pressed={wallpaper === candidate.id}
-                                className={
-                                    wallpaper === candidate.id
-                                        ? "grid gap-2 rounded-desk border border-desk-accent bg-desk-accent-soft p-2 text-left"
-                                        : "grid gap-2 rounded-desk border border-desk-border bg-desk-bg-soft p-2 text-left hover:border-desk-border-strong"
-                                }
-                                key={candidate.id}
-                                onClick={() => setWallpaper(candidate.id)}
-                                type="button"
-                            >
-                                <span
-                                    className="block h-[92px] rounded-md border border-desk-border"
-                                    style={{ background: resolveWallpaperBackground(candidate, colorScheme) }}
-                                />
-                                <span className="grid gap-0.5">
-                                    <strong>{candidate.label}</strong>
-                                    <span className="text-[12px] text-desk-muted">{candidate.description}</span>
-                                </span>
-                            </button>
-                        ))}
-                    </div>
+                    <DesktopWallpaperPicker />
                 </section>
 
                 <section className="grid gap-2 rounded-desk border border-desk-border bg-desk-bg-soft p-3 text-[12.5px]">

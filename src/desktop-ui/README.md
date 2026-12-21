@@ -233,15 +233,16 @@ under `settings.storageKey`.
 
 A theme is a complete visual style: colors, type, window chrome, icon
 treatment, wallpapers, and a few layout options. Themes never change content or
-behavior. The library ships five:
+behavior. The library ships five, plus a hidden one:
 
-| Theme | Export        | Era  | Color schemes | Look                                          |
-| ----- | ------------- | ---- | ------------- | --------------------------------------------- |
-| Retro | `retroTheme`  |      | light, dark   | Cream paper, ink outlines, hard shadows       |
-| 1-bit | `bitmapTheme` | 1984 | light         | One-bit black and white, dithered and striped |
-| Bevel | `bevelTheme`  | 1995 | light         | Raised and sunken bevels in sixteen colors    |
-| Aero  | `aeroTheme`   | 2007 | light         | Glass, gloss, and blue skies                  |
-| Flat  | `flatTheme`   | 2013 | light, dark   | Solid color blocks, no shadows, type first    |
+| Theme             | Export          | Era  | Color schemes | Look                                          |
+| ----------------- | --------------- | ---- | ------------- | --------------------------------------------- |
+| Retro             | `retroTheme`    |      | light, dark   | Cream paper, ink outlines, hard shadows       |
+| 1-bit             | `bitmapTheme`   | 1984 | light         | One-bit black and white, dithered and striped |
+| Bevel             | `bevelTheme`    | 1995 | light         | Raised and sunken bevels in sixteen colors    |
+| Aero              | `aeroTheme`     | 2007 | light         | Glass, gloss, and blue skies                  |
+| Flat              | `flatTheme`     | 2013 | light, dark   | Solid color blocks, no shadows, type first    |
+| Terminal (hidden) | `terminalTheme` |      | dark          | Green phosphor on black, with scanlines       |
 
 Retro is the default. Register the themes visitors can choose from; the first
 one is used on the first visit unless `settings.initialTheme` names another:
@@ -258,6 +259,34 @@ import { DesktopProvider, ResponsiveDesktopShell, desktopThemes } from "./deskto
 `setTheme(id)`. When more than one theme is registered, the menu bar and the
 desktop context menu list them; `getAppearanceMenuItems(useDesktop())` builds
 the same submenus for custom menus.
+
+`DesktopThemePicker` renders the themes as preview cards in a radio group: each
+card shows the theme's wallpaper, its era (or "Default" for the first-visit
+theme), label, and description. `DesktopWallpaperPicker` does the same for the
+active theme's wallpapers. Both use the `desktop-ui__option*` slots, so themes
+restyle them, and support arrow keys, Home, and End.
+
+```tsx
+import { DesktopThemePicker, DesktopWallpaperPicker } from "./desktop-ui"
+
+function AppearanceSettings() {
+    return (
+        <>
+            <DesktopThemePicker />
+            <DesktopWallpaperPicker showDescriptions={false} />
+        </>
+    )
+}
+```
+
+For custom pickers, `listDesktopThemes(themes, theme)` returns the themes to
+show, `matchDesktopTheme(themes, "1995")` finds one by id, label, or era, and
+`useDesktop().getThemeWallpapers(id)` returns a theme's wallpapers.
+
+Set `settings.allowThemeFromUrl` to let links choose the theme: `?theme=1995`,
+`?theme=bevel`, or `?theme=Bevel` all open Bevel. The parameter wins over the
+saved theme, is removed from the address bar once applied, and the theme is
+then saved like any other choice. It is off by default.
 
 A custom theme is a definition plus a stylesheet. The definition is data:
 
@@ -284,8 +313,9 @@ theme's selector (see [Styling](#styling)):
 }
 ```
 
-Set `hidden: true` for a theme that is never listed but can be selected with
-`setTheme(id)`. See `docs/theme-contract.md` for the full contract: the token
+Set `hidden: true` for an easter egg: the theme is listed only while active,
+and is reached with `setTheme(id)` or a `?theme=` link. Theme stylesheets may
+use `@media` and `@supports`, and name keyframes `desktop-ui-<id>-*`. See `docs/theme-contract.md` for the full contract: the token
 list, the stable slots, the icon treatments, and accessibility requirements.
 
 ### Color scheme
@@ -313,7 +343,7 @@ use the `--desktop-*` tokens, so they follow the color scheme automatically.
 The built-in list is exported as `desktopWallpapers`; its first entry, Hills,
 is an illustrated landscape that follows the color scheme. A theme may bring
 its own list (`bitmapWallpapers`, `bevelWallpapers`, `aeroWallpapers`,
-`flatWallpapers`); themes without one use the
+`flatWallpapers`, `terminalWallpapers`); themes without one use the
 provider's `wallpapers`. Pass `wallpapers` to the provider to replace the
 built-ins, or spread them to extend the list. Set the first-visit wallpaper with
 `settings.wallpaper`; a theme that does not offer that id starts on its first

@@ -1,7 +1,8 @@
 # Theme contract
 
-Status: phases 1 (groundwork), 2 (theme engine, Retro, 1-bit, Aero), and 3 (Bevel, Flat) implemented;
-phase 4 is a proposal.
+Status: implemented. Phases 1 (groundwork), 2 (theme engine, Retro, 1-bit, Aero), 3 (Bevel, Flat), and 4
+(hidden Terminal theme, theme pickers, theme links) are done; the remaining items are under "Open decisions"
+and the planned checks in "Validation".
 
 This document defines what a desktop theme may change, what it may not, and how icons, wallpapers, and
 theme selection work. Each theme evokes an era of desktop computing.
@@ -56,7 +57,7 @@ interface DesktopThemeDefinition {
     label: string // shown in pickers and menus
     description?: string
     era?: string // "1984"; shown on the timeline, used to sort it
-    hidden?: boolean // easter eggs: selectable with setTheme(id) only, never listed
+    hidden?: boolean // easter eggs: selected with setTheme(id) or a link, listed only while active
     colorSchemes: DesktopColorScheme[] // at least one; the first is used when the preferred one is unsupported
     wallpapers?: DesktopWallpaperDefinition[] // defaults to the provider's `wallpapers`
     icons: DesktopIconTreatment // "outline-tile" | "pixel" | "glossy" | "flat-tile" | "phosphor"
@@ -97,7 +98,8 @@ A theme stylesheet overrides tokens in `:root[data-desktop-theme="<id>"]` (and
 `:root[data-desktop-theme="<id>"][data-desktop-color-scheme="dark"]` when it supports dark). It may also
 restyle the slots listed below, with every selector starting with `:root[data-desktop-theme="<id>"]`.
 Built-in theme stylesheets live in `src/desktop-ui/themes/<id>.css` and are imported by `styles.css`; they
-are inert until selected. A custom theme ships its own stylesheet under the same rules.
+are inert until selected. A custom theme ships its own stylesheet under the same rules. Scoped rules may sit
+inside `@media` or `@supports`, and keyframes are named `desktop-ui-<id>-*` so they cannot collide.
 
 Tokens were planned as a complete TypeScript object. They live in CSS instead: themes need gradients,
 patterns, and `color-mix()` that read naturally in CSS, nothing is injected at runtime, and the style test
@@ -181,22 +183,24 @@ private helper tokens in its own block, such as `--desktop-bevel-*`. Groups:
 Theme stylesheets may target only these stable class names and data attributes. Anything else is internal
 and may change without notice.
 
-| Slot               | Selector                                                                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Shell root         | `.desktop-ui`, `.desktop-ui--mobile`, `.desktop-ui--wallpaper-<id>`                                                              |
-| Menu bar (top)     | `.desktop-ui__taskbar`, `.desktop-ui__brand`, `.desktop-ui__menu-trigger`, `.desktop-ui__menu-items`, `.desktop-ui__menu-item`   |
-| Window             | `.desktop-ui__window`, `.is-maximized`, `.is-focused`, `.desktop-ui__window-body`                                                |
-| Title bar          | `.desktop-ui__window-titlebar`, `.desktop-ui__window-title`, `.desktop-ui__window-menu`                                          |
-| Window controls    | `.desktop-ui__window-controls`, `[data-control="snap-left" \| "snap-right" \| "minimize" \| "maximize" \| "restore" \| "close"]` |
-| Desktop icon       | `.desktop-ui__desktop-icon`, `.desktop-ui__desktop-icon-glyph`, `.desktop-ui__desktop-icon-label`, `.is-selected`                |
-| Icons              | `.desktop-ui__icon`, `.desktop-ui__icon--tile`, `.desktop-ui__icon--inline`, `[data-glyph]`                                      |
-| Dock               | `.desktop-ui__dock`, `.desktop-ui__dock-item`, `.is-open`, `.is-active`                                                          |
-| Buttons and fields | `.desktop-ui__button`, `.desktop-ui__icon-button`, `.desktop-ui__field`                                                          |
-| Mobile             | `.desktop-ui__mobile-launcher`, `.desktop-ui__mobile-dock`, `.desktop-ui__mobile-window`                                         |
-| Widget (planned)   | `.desktop-ui__widget`, `.desktop-ui__widget-titlebar`                                                                            |
+| Slot               | Selector                                                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell root         | `.desktop-ui`, `.desktop-ui--mobile`, `.desktop-ui--wallpaper-<id>`                                                                      |
+| Menu bar (top)     | `.desktop-ui__taskbar`, `.desktop-ui__brand`, `.desktop-ui__menu-trigger`, `.desktop-ui__menu-items`, `.desktop-ui__menu-item`           |
+| Window             | `.desktop-ui__window`, `.is-maximized`, `.is-focused`, `.desktop-ui__window-body`                                                        |
+| Title bar          | `.desktop-ui__window-titlebar`, `.desktop-ui__window-title`, `.desktop-ui__window-menu`                                                  |
+| Window controls    | `.desktop-ui__window-controls`, `[data-control="snap-left" \| "snap-right" \| "minimize" \| "maximize" \| "restore" \| "close"]`         |
+| Desktop icon       | `.desktop-ui__desktop-icon`, `.desktop-ui__desktop-icon-glyph`, `.desktop-ui__desktop-icon-label`, `.is-selected`                        |
+| Icons              | `.desktop-ui__icon`, `.desktop-ui__icon--tile`, `.desktop-ui__icon--inline`, `[data-glyph]`                                              |
+| Dock               | `.desktop-ui__dock`, `.desktop-ui__dock-item`, `.is-open`, `.is-active`                                                                  |
+| Buttons and fields | `.desktop-ui__button`, `.desktop-ui__icon-button`, `.desktop-ui__field`                                                                  |
+| Pickers            | `.desktop-ui__option-grid`, `.desktop-ui__option`, `[aria-checked]`, `.desktop-ui__option-preview`, `-eyebrow`, `-label`, `-description` |
+| Mobile             | `.desktop-ui__mobile-launcher`, `.desktop-ui__mobile-dock`, `.desktop-ui__mobile-window`                                                 |
+| Widget (planned)   | `.desktop-ui__widget`, `.desktop-ui__widget-titlebar`                                                                                    |
 
-Window controls render a glyph that theme CSS may hide; 1984 shows it only on hover. Controls keep their
-accessible names in every theme, and no theme removes a control.
+Window controls render a glyph that theme CSS may hide; 1-bit shows it only on hover, and Terminal replaces
+it with bracketed text such as `[x]`. Controls keep their accessible names in every theme, and no theme
+removes a control.
 
 ## Icons
 
@@ -226,13 +230,13 @@ one; a `glyphs` override already replaces a glyph everywhere.
 
 The library implements a closed set of treatments in CSS, keyed on `data-desktop-icons`.
 
-| Treatment      | Look                                                    | Color handling                        | Used by            |
-| -------------- | ------------------------------------------------------- | ------------------------------------- | ------------------ |
-| `outline-tile` | Ink glyph on a tile with an ink outline and hard shadow | Item color fills the tile             | Retro (default)    |
-| `pixel`        | Ink glyph on a square tile, crisp edges, square caps    | Tinted by `--desktop-icon-pixel-tint` | 1-bit (0%), Bevel  |
-| `glossy`       | White glyph on a round gradient body with a highlight   | Item color is the base                | Aero               |
-| `flat-tile`    | White glyph on a solid tile                             | Item color fills the tile             | Flat               |
-| `phosphor`     | Glyph in the accent color with a glow                   | Ignored                               | Terminal (phase 4) |
+| Treatment      | Look                                                    | Color handling                        | Used by           |
+| -------------- | ------------------------------------------------------- | ------------------------------------- | ----------------- |
+| `outline-tile` | Ink glyph on a tile with an ink outline and hard shadow | Item color fills the tile             | Retro (default)   |
+| `pixel`        | Ink glyph on a square tile, crisp edges, square caps    | Tinted by `--desktop-icon-pixel-tint` | 1-bit (0%), Bevel |
+| `glossy`       | White glyph on a round gradient body with a highlight   | Item color is the base                | Aero              |
+| `flat-tile`    | White glyph on a solid tile                             | Item color fills the tile             | Flat              |
+| `phosphor`     | Glyph in the accent color with a glow                   | Ignored                               | Terminal          |
 
 ## Wallpapers
 
@@ -263,10 +267,10 @@ fallback.
 
 - First visit uses `settings.initialTheme`, or the first registered theme. Eras are opt-in.
 - `getAppearanceMenuItems(desktop)` builds the Theme, Appearance (light/dark), and Wallpaper submenus used by the menu bar and the desktop context menu. A submenu that would offer one choice is left out.
-- The demo Settings app shows a timeline of the visible themes (sorted by era), the light/dark toggle when the theme supports both, and the theme's wallpapers.
-- The demo Terminal app accepts `theme <id|label|era>` and `mode light|dark`; `theme light|dark` still works.
-- Hidden themes are reachable only through `setTheme(id)`, for example a Terminal command (phase 4).
-- Planned for phase 4: a `DesktopThemePicker` component and a `?theme=<id>` URL parameter behind `settings.allowThemeFromUrl`.
+- `DesktopThemePicker` and `DesktopWallpaperPicker` render the themes and the active theme's wallpapers as preview cards in a keyboard-navigable radio group. The demo Settings app uses both, plus a light/dark toggle when the theme supports both.
+- `listDesktopThemes(themes, activeId)` returns what pickers and menus show: every theme that is not hidden, plus the active one if it is. `matchDesktopTheme(themes, query)` finds a theme by id, label, or era, ignoring case.
+- With `settings.allowThemeFromUrl`, a link such as `?theme=1995` opens the desktop in that theme. The parameter wins over the saved theme, is removed from the address bar once applied, and the theme is then saved like any other choice. Hidden themes match too, so a link can share an easter egg.
+- The demo Terminal app accepts `theme <id|label|era>` and `mode light|dark`; `theme light|dark` still works. The unlisted `crt` command switches the hidden Terminal theme on, and `crt off` returns to the previous theme; `help` only hints that some commands are not listed.
 
 ## Accessibility requirements
 
@@ -281,20 +285,20 @@ Every theme, in every color scheme it supports, must pass:
 
 - **No raw colors:** `__tests__/styles.test.ts` fails if a component rule in `styles.css` contains a color literal, a named Tailwind color, or a color scheme selector; only the base token blocks may.
 - **Theme scoping:** the same test checks that every built-in theme except the base one has a stylesheet imported by `styles.css`, that every selector in it starts with `:root[data-desktop-theme="<id>"]`, and that raw colors appear only in its token blocks.
-- **Behavior:** provider tests cover theme selection, fallback, layout attributes, color scheme coercion, theme persistence, and per-theme wallpapers.
+- **Behavior:** provider tests cover theme selection, fallback, layout attributes, color scheme coercion, theme persistence, per-theme wallpapers, and themes from the URL; picker tests cover listing, selection, keyboard navigation, and hidden themes.
 - **Screenshots:** a headless Chrome script renders every theme on desktop (1440×900) and mobile (390×844) for visual review.
 - **Contrast (planned):** a test that computes the contrast pairs above for every theme. Token values live in CSS, so it needs to resolve them in a browser or parse the token blocks.
 
 ## Themes
 
-| Theme (id)       | Era          | Schemes     | Treatment      | Layout                                      | Status  | Notes                                                                        |
-| ---------------- | ------------ | ----------- | -------------- | ------------------------------------------- | ------- | ---------------------------------------------------------------------------- |
-| Retro (`retro`)  | none         | light, dark | `outline-tile` | left titles, floating dock                  | Phase 2 | Library default. Cream paper, ink outlines, hard offset shadows              |
-| 1-bit (`bitmap`) | 1984         | light       | `pixel`        | center titles, full-width dock, motion none | Phase 2 | 1-bit, dithered wallpapers, striped title bars                               |
-| Bevel (`bevel`)  | 1995         | light       | `pixel` (78%)  | left titles, full-width dock, motion none   | Phase 3 | Raised and sunken bevels; plum desktop, brick-red title bars, mustard accent |
-| Aero (`aero`)    | 2007         | light       | `glossy`       | left titles, floating dock, motion full     | Phase 2 | Glass with blur, glossy pills, sky and meadow wallpaper                      |
-| Flat (`flat`)    | 2013         | light, dark | `flat-tile`    | left titles, full-width dock                | Phase 3 | Solid color blocks, square corners, no shadows; cobalt wallpapers            |
-| Terminal         | none, hidden | dark        | `phosphor`     | left titles, full-width dock, motion none   | Phase 4 | Easter egg, unlocked from the Terminal app                                   |
+| Theme (id)            | Era          | Schemes     | Treatment      | Layout                                      | Status  | Notes                                                                                                                    |
+| --------------------- | ------------ | ----------- | -------------- | ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Retro (`retro`)       | none         | light, dark | `outline-tile` | left titles, floating dock                  | Phase 2 | Library default. Cream paper, ink outlines, hard offset shadows                                                          |
+| 1-bit (`bitmap`)      | 1984         | light       | `pixel`        | center titles, full-width dock, motion none | Phase 2 | 1-bit, dithered wallpapers, striped title bars                                                                           |
+| Bevel (`bevel`)       | 1995         | light       | `pixel` (78%)  | left titles, full-width dock, motion none   | Phase 3 | Raised and sunken bevels; plum desktop, brick-red title bars, mustard accent                                             |
+| Aero (`aero`)         | 2007         | light       | `glossy`       | left titles, floating dock, motion full     | Phase 2 | Glass with blur, glossy pills, sky and meadow wallpaper                                                                  |
+| Flat (`flat`)         | 2013         | light, dark | `flat-tile`    | left titles, full-width dock                | Phase 3 | Solid color blocks, square corners, no shadows; cobalt wallpapers                                                        |
+| Terminal (`terminal`) | none, hidden | dark        | `phosphor`     | left titles, full-width dock, motion subtle | Phase 4 | Easter egg (`crt` in the Terminal app). Monospace, glow, scanlines, inverse video, titles in the border, blinking cursor |
 
 Ids and labels are words and the era is the year, so the timeline reads "1984 · 1-bit", "1995 · Bevel",
 and so on; the Terminal accepts either. Design references are the Stitch projects named "Teles OS – Retro", "Teles OS – 1984
@@ -306,7 +310,7 @@ Terminal".
 1. **Groundwork, no visual change.** Done. Light/dark renamed to color scheme, raw colors moved into tokens, wallpapers became data (fixing Grid, Solid, and Midnight in the dark scheme), `is-focused`, `data-control`, `desktop-ui__field`, and `settings.mobileDock`.
 2. **Theme engine and the first three themes.** Done. `DesktopThemeDefinition` and the `themes` prop, theme stylesheets, layout attributes, per-theme wallpapers and persistence, the glyph registry with `DesktopIconView` and five treatments, shared appearance menus, and the Appearance section in the demo Settings app. Retro became the library default, with a new illustrated "Hills" wallpaper. Window, title bar, taskbar, and dock styles moved from Tailwind utilities in components to token-driven CSS.
 3. **1995 and Flat.** Done. Two stylesheets and two wallpaper sets, plus base support they needed: per-side border colors, pressed states for buttons and window controls, a window frame band, a menu bar shadow, tinted `pixel` tiles, and mobile labels that follow the icon label tokens.
-4. **Terminal and sharing.** Hidden theme, Terminal unlock, `DesktopThemePicker`, URL parameter.
+4. **Terminal and sharing.** Done. The hidden Terminal theme and its `crt` unlock, `DesktopThemePicker` and `DesktopWallpaperPicker`, `getThemeWallpapers`, `listDesktopThemes` (hidden themes listed while active), `matchDesktopTheme`, and `settings.allowThemeFromUrl`. Theme stylesheets may now use `@media`, `@supports`, and prefixed keyframes.
 
 ## Decisions
 

@@ -15,7 +15,8 @@ auth, analytics, or serverless concerns.
 - Dock for pinned apps and open windows
 - Built-in file explorer and file viewer apps
 - Support for text, markdown, image, PDF, audio, video, URL/iframe, folders, and custom component files
-- Selectable themes, each an era of desktop design: Retro (default, light and dark), 1-bit (1984), Bevel (1995), Aero (2007), and Flat (2013, light and dark)
+- Selectable themes, each an era of desktop design: Retro (default, light and dark), 1-bit (1984), Bevel (1995), Aero (2007), and Flat (2013, light and dark), plus a hidden green-phosphor Terminal theme
+- Theme and wallpaper pickers, and shareable theme links such as `?theme=1995`
 - Icons as glyph names drawn in each theme's treatment, with per-item colors
 - Wallpapers registered as data and remembered per theme
 - Responsive desktop/mobile shell presentations over the same provider state, including a paged mobile launcher and pinned app dock

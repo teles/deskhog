@@ -37,7 +37,7 @@ export interface DesktopThemeDefinition {
     description?: string
     /** Year shown on the theme timeline, such as `"1984"`. */
     era?: string
-    /** Hidden themes are never listed; select them with `setTheme(id)`. */
+    /** Hidden themes are listed only while active; select them with `setTheme(id)`. */
     hidden?: boolean
     /** Supported color schemes. The first one is used when the preferred scheme is not supported. */
     colorSchemes: DesktopColorScheme[]
@@ -263,6 +263,12 @@ export interface DesktopSettings {
     initialTheme?: string
     /** Wallpaper id on the first visit, used when the initial theme offers it. */
     wallpaper?: DesktopWallpaper
+    /**
+     * Let a `?theme=` URL parameter pick the theme, matched by id, label, or era (`?theme=1995`). Hidden
+     * themes match too, so a link can share an easter egg. The parameter is applied once and then removed
+     * from the address bar; the theme is saved like any other choice. Defaults to `false`.
+     */
+    allowThemeFromUrl?: boolean
     openOnSingleClick?: boolean
     persistence?: boolean | DesktopPersistenceSettings
     /**

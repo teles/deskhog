@@ -332,3 +332,84 @@ describe("DesktopProvider wallpapers", () => {
         expect(desktop().wallpaper).toBe("paper")
     })
 })
+
+describe("DesktopProvider theme from the URL", () => {
+    const storageKey = "url-theme-test"
+    const themes: DesktopThemeDefinition[] = [
+        { id: "plain", label: "Plain", colorSchemes: ["light"], icons: "outline-tile" },
+        { id: "mono", label: "Mono", era: "1984", colorSchemes: ["light"], icons: "pixel" },
+        { id: "secret", label: "Secret", hidden: true, colorSchemes: ["dark"], icons: "phosphor" },
+    ]
+
+    afterEach(() => {
+        localStorage.clear()
+        window.history.replaceState(null, "", "/")
+        for (const key of Object.keys(document.documentElement.dataset)) delete document.documentElement.dataset[key]
+    })
+
+    it("selects the theme named by ?theme= and removes the parameter", async () => {
+        window.history.replaceState(null, "", "/?theme=1984&ref=link")
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            themes,
+            settings: { persistence: false, allowThemeFromUrl: true },
+        })
+
+        expect(desktop().theme).toBe("mono")
+        expect(window.location.search).toBe("?ref=link")
+    })
+
+    it("matches hidden themes by label and beats the saved theme", async () => {
+        localStorage.setItem(`${storageKey}:theme`, "mono")
+        window.history.replaceState(null, "", "/?theme=Secret")
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            themes,
+            settings: { storageKey, persistence: { theme: true }, allowThemeFromUrl: true },
+        })
+
+        expect(desktop().theme).toBe("secret")
+        expect(desktop().colorScheme).toBe("dark")
+        expect(localStorage.getItem(`${storageKey}:theme`)).toBe("secret")
+        expect(window.location.search).toBe("")
+    })
+
+    it("ignores unknown names", async () => {
+        window.history.replaceState(null, "", "/?theme=nope")
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            themes,
+            settings: { persistence: false, allowThemeFromUrl: true },
+        })
+
+        expect(desktop().theme).toBe("plain")
+    })
+
+    it("leaves the URL alone unless allowThemeFromUrl is on", async () => {
+        window.history.replaceState(null, "", "/?theme=mono")
+        const desktop = await renderDesktop(undefined, { apps, themes, settings: { persistence: false } })
+
+        expect(desktop().theme).toBe("plain")
+        expect(window.location.search).toBe("?theme=mono")
+    })
+})
+
+describe("DesktopProvider getThemeWallpapers", () => {
+    it("returns a theme's own wallpapers, or the provider's for themes without any", async () => {
+        const own = [{ id: "dots", label: "Dots", background: "white" }]
+        const fallback = [{ id: "plain", label: "Plain", background: "gray" }]
+        const desktop = await renderDesktop(undefined, {
+            apps,
+            wallpapers: fallback,
+            themes: [
+                { id: "plain", label: "Plain", colorSchemes: ["light"], icons: "outline-tile" },
+                { id: "mono", label: "Mono", colorSchemes: ["light"], icons: "pixel", wallpapers: own },
+            ],
+            settings: { persistence: false },
+        })
+
+        expect(desktop().getThemeWallpapers("mono")).toBe(own)
+        expect(desktop().getThemeWallpapers("plain")).toBe(fallback)
+        expect(desktop().getThemeWallpapers("missing")).toBe(fallback)
+    })
+})

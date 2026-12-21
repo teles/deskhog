@@ -3,6 +3,8 @@ export { useDesktop } from "./DesktopContext"
 export { DesktopShell } from "./components/DesktopShell"
 export { MobileShell } from "./components/MobileShell"
 export { DesktopIconView } from "./components/DesktopIconView"
+export { DesktopThemePicker } from "./components/DesktopThemePicker"
+export { DesktopWallpaperPicker } from "./components/DesktopWallpaperPicker"
 export { ResponsiveDesktopShell } from "./components/ResponsiveDesktopShell"
 export {
     buildDesktopFileTree,
@@ -35,10 +37,19 @@ export {
     desktopThemes,
     findDesktopTheme,
     flatTheme,
+    listDesktopThemes,
+    matchDesktopTheme,
     resolveThemeLayout,
     retroTheme,
+    terminalTheme,
 } from "./themes"
-export { aeroWallpapers, bevelWallpapers, bitmapWallpapers, flatWallpapers } from "./themes/wallpapers"
+export {
+    aeroWallpapers,
+    bevelWallpapers,
+    bitmapWallpapers,
+    flatWallpapers,
+    terminalWallpapers,
+} from "./themes/wallpapers"
 export { defineDesktopGlyphs, desktopGlyphs, getFileIcon, toDesktopIconSpec } from "./glyphs"
 export { useDesktopGlyphs } from "./DesktopGlyphContext"
 export { getAppearanceMenuItems } from "./appearanceMenu"
@@ -50,6 +61,8 @@ export { useMediaQuery } from "./useMediaQuery"
 export { useWallpaperStyle } from "./useWallpaperStyle"
 export type { ResponsiveDesktopShellProps } from "./components/ResponsiveDesktopShell"
 export type { DesktopIconViewProps } from "./components/DesktopIconView"
+export type { DesktopThemePickerProps } from "./components/DesktopThemePicker"
+export type { DesktopWallpaperPickerProps } from "./components/DesktopWallpaperPicker"
 export type { DesktopGlyphComponent, DesktopGlyphSet } from "./glyphs"
 export type { DesktopWallpaperOption } from "./wallpapers"
 export type { DesktopProviderProps } from "./DesktopProvider"

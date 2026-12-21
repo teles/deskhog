@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import {
     defineDesktopApp,
     findDesktopWallpaper,
+    listDesktopThemes,
+    matchDesktopTheme,
     useDesktop,
     type DesktopFile,
     type DesktopThemeDefinition,
@@ -48,6 +50,14 @@ const commands = [
 const quickCommands = ["help", "apps", "files", "theme", "wallpaper"]
 
 const welcomeBanner = String.raw``
+
+/** "Bevel (1995)", or just the label when there is no era or it repeats the label. */
+function describeTheme(theme: DesktopThemeDefinition) {
+    return theme.era && theme.era !== theme.label ? `${theme.label} (${theme.era})` : theme.label
+}
+
+/** Id of the hidden theme that the unlisted `crt` command switches on. */
+const crtThemeId = "terminal"
 
 function normalize(value: string) {
     return value.trim().toLowerCase()
@@ -192,6 +202,8 @@ function TerminalApp() {
         },
     ])
     const lineIdRef = useRef(4)
+    /** The theme to return to on `crt off`. */
+    const themeBeforeCrtRef = useRef<string>()
     const inputRef = useRef<HTMLInputElement>(null)
     const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -285,6 +297,7 @@ function TerminalApp() {
                             ["clear", "Clear the terminal."],
                         ])
                     ),
+                    nextLine("muted", "Not every command is listed here."),
                 ]
 
             case "ls": {
@@ -410,16 +423,12 @@ function TerminalApp() {
             }
 
             case "theme": {
-                const listed = themes.filter((candidate) => !candidate.hidden)
+                const listed = listDesktopThemes(themes)
                 const usage = `Usage: theme ${listed.map((candidate) => candidate.label.toLowerCase()).join("|")}`
-                const describe = (candidate: DesktopThemeDefinition) =>
-                    candidate.era && candidate.era !== candidate.label
-                        ? `${candidate.label} (${candidate.era})`
-                        : candidate.label
                 const current = themes.find((candidate) => candidate.id === theme)
                 if (!args[0]) {
                     return [
-                        nextLine("normal", `Theme: ${current ? describe(current) : theme}`),
+                        nextLine("normal", `Theme: ${current ? describeTheme(current) : theme}`),
                         nextLine("muted", usage),
                     ]
                 }
@@ -428,13 +437,37 @@ function TerminalApp() {
                 // `theme light|dark` changed the color scheme before themes existed.
                 if (name === "light" || name === "dark") return runCommand(`mode ${name}`)
 
-                const match = themes.find(
-                    (candidate) =>
-                        candidate.id === name || candidate.era === name || candidate.label.toLowerCase() === name
-                )
+                const match = matchDesktopTheme(themes, name)
                 if (!match) return [nextLine("error", usage)]
                 setTheme(match.id)
-                return [nextLine("success", `Theme set to ${describe(match)}.`)]
+                return [nextLine("success", `Theme set to ${describeTheme(match)}.`)]
+            }
+
+            // Unlisted: switches the hidden phosphor theme on and off.
+            case "crt": {
+                const tube = themes.find((candidate) => candidate.id === crtThemeId)
+                if (!tube) return [nextLine("error", "crt: no tube installed.")]
+
+                const isOn = theme === tube.id
+                const action = normalize(args[0] ?? (isOn ? "off" : "on"))
+                if (action !== "on" && action !== "off") return [nextLine("error", "Usage: crt [on|off]")]
+
+                if (action === "off") {
+                    if (!isOn) return [nextLine("muted", "The tube is already off.")]
+                    const back = matchDesktopTheme(themes, themeBeforeCrtRef.current) ?? listDesktopThemes(themes)[0]
+                    if (!back) return [nextLine("error", "crt: nothing to go back to.")]
+                    setTheme(back.id)
+                    return [nextLine("success", `Tube off. Back to ${describeTheme(back)}.`)]
+                }
+
+                if (isOn) return [nextLine("muted", "The tube is already warm. Type `crt off` to switch it off.")]
+                themeBeforeCrtRef.current = theme
+                setTheme(tube.id)
+                return [
+                    nextLine("muted", "Degaussing..."),
+                    nextLine("muted", "Warming up the phosphor..."),
+                    nextLine("success", "CRT on. Type `crt off` to go back."),
+                ]
             }
 
             case "mode":

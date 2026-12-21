@@ -26,7 +26,7 @@ export interface DesktopContextValue {
     theme: string
     /** Active theme definition. */
     activeTheme: DesktopThemeDefinition | undefined
-    /** Registered themes, including hidden ones. */
+    /** Registered themes, including hidden ones. List them with `listDesktopThemes(themes, theme)`. */
     themes: DesktopThemeDefinition[]
     /** Layout options of the active theme, with defaults applied. */
     layout: DesktopThemeLayout
@@ -37,6 +37,8 @@ export interface DesktopContextValue {
     wallpaper: DesktopWallpaper
     /** Wallpapers offered by the active theme. */
     wallpapers: DesktopWallpaperDefinition[]
+    /** The wallpapers a theme offers: its own list, or the provider's when it has none. */
+    getThemeWallpapers: (themeId: string) => DesktopWallpaperDefinition[]
     wifiEnabled: boolean
     /** Selects a theme by id. `"light"` and `"dark"` set the color scheme instead, for compatibility. */
     setTheme: (themeId: string) => void

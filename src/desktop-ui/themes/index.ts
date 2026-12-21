@@ -1,5 +1,5 @@
 import type { DesktopThemeDefinition, DesktopThemeLayout } from "../types"
-import { aeroWallpapers, bevelWallpapers, bitmapWallpapers, flatWallpapers } from "./wallpapers"
+import { aeroWallpapers, bevelWallpapers, bitmapWallpapers, flatWallpapers, terminalWallpapers } from "./wallpapers"
 
 /** Identity helper that types a theme definition. */
 export function defineDesktopTheme(theme: DesktopThemeDefinition): DesktopThemeDefinition {
@@ -69,14 +69,57 @@ export const flatTheme = defineDesktopTheme({
     wallpapers: flatWallpapers,
 })
 
-/** Every built-in theme, in timeline order. Register the ones you want with `DesktopProvider`'s `themes` prop. */
-export const desktopThemes: DesktopThemeDefinition[] = [retroTheme, bitmapTheme, bevelTheme, aeroTheme, flatTheme]
+/** Hidden easter egg: green phosphor text on black, with scanlines. Styles: `themes/terminal.css`. */
+export const terminalTheme = defineDesktopTheme({
+    id: "terminal",
+    label: "Terminal",
+    description: "Green phosphor on black.",
+    hidden: true,
+    colorSchemes: ["dark"],
+    icons: "phosphor",
+    // Subtle, not none: "none" shortens every animation, which would make the blinking cursor flicker.
+    layout: { titleAlign: "left", dock: "full-width", motion: "subtle" },
+    wallpapers: terminalWallpapers,
+})
+
+/**
+ * Every built-in theme, in timeline order, with the hidden Terminal theme last. Register the ones you want
+ * with `DesktopProvider`'s `themes` prop.
+ */
+export const desktopThemes: DesktopThemeDefinition[] = [
+    retroTheme,
+    bitmapTheme,
+    bevelTheme,
+    aeroTheme,
+    flatTheme,
+    terminalTheme,
+]
 
 export function findDesktopTheme(
     themes: DesktopThemeDefinition[],
     id: string | null | undefined
 ): DesktopThemeDefinition | undefined {
     return id == null ? undefined : themes.find((theme) => theme.id === id)
+}
+
+/**
+ * Finds a theme by what a person would type: its id, label, or era, ignoring case and surrounding space.
+ * `"1995"`, `"Bevel"`, and `"bevel"` all match the Bevel theme. Hidden themes match too.
+ */
+export function matchDesktopTheme(
+    themes: DesktopThemeDefinition[],
+    query: string | null | undefined
+): DesktopThemeDefinition | undefined {
+    const needle = query?.trim().toLowerCase()
+    if (!needle) return undefined
+    return themes.find(
+        (theme) => theme.id.toLowerCase() === needle || theme.label.toLowerCase() === needle || theme.era === needle
+    )
+}
+
+/** The themes to list in a picker or menu: every theme that is not hidden, plus the active one if it is. */
+export function listDesktopThemes(themes: DesktopThemeDefinition[], activeThemeId?: string): DesktopThemeDefinition[] {
+    return themes.filter((theme) => !theme.hidden || theme.id === activeThemeId)
 }
 
 export function resolveThemeLayout(theme: DesktopThemeDefinition | undefined): DesktopThemeLayout {

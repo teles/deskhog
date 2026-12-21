@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { findDesktopTheme, resolveThemeLayout } from "./themes"
+import { findDesktopTheme, matchDesktopTheme, resolveThemeLayout } from "./themes"
 import type {
     DesktopColorScheme,
     DesktopThemeDefinition,
@@ -54,7 +54,26 @@ function legacyColorScheme(settings: ResolvedDesktopSettings, themes: DesktopThe
     return isColorScheme(value) && !findDesktopTheme(themes, value) ? value : undefined
 }
 
+/** The URL parameter read when `settings.allowThemeFromUrl` is on. */
+export const themeUrlParameter = "theme"
+
+function readThemeFromUrl(settings: ResolvedDesktopSettings, themes: DesktopThemeDefinition[]) {
+    if (!settings.allowThemeFromUrl || typeof window === "undefined") return undefined
+    return matchDesktopTheme(themes, new URLSearchParams(window.location.search).get(themeUrlParameter))
+}
+
+/** Drops the theme parameter once it has been applied, so later choices are not overridden on reload. */
+function removeThemeFromUrl() {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has(themeUrlParameter)) return
+    url.searchParams.delete(themeUrlParameter)
+    window.history.replaceState(window.history.state, "", url)
+}
+
 function readInitialTheme(settings: ResolvedDesktopSettings, themes: DesktopThemeDefinition[]): string {
+    const fromUrl = readThemeFromUrl(settings, themes)
+    if (fromUrl) return fromUrl.id
+
     if (isPersisted(settings, "theme")) {
         const saved = findDesktopTheme(themes, readStorage(appearanceStorageKeys.theme(settings.storageKey)))
         if (saved) return saved.id
@@ -95,6 +114,7 @@ export interface DesktopAppearance {
     colorSchemes: DesktopColorScheme[]
     wallpaper: DesktopWallpaper
     wallpapers: DesktopWallpaperDefinition[]
+    getThemeWallpapers: (themeId: string) => DesktopWallpaperDefinition[]
     setTheme: (themeId: string) => void
     setColorScheme: (colorScheme: DesktopColorScheme) => void
     setWallpaper: (wallpaper: DesktopWallpaper) => void
@@ -118,6 +138,10 @@ export function useDesktopAppearance(
     const theme = activeTheme?.id ?? selectedTheme
     const colorSchemes = activeTheme?.colorSchemes.length ? activeTheme.colorSchemes : defaultColorSchemes
     const colorScheme = colorSchemes.includes(preferredColorScheme) ? preferredColorScheme : colorSchemes[0]
+    const getThemeWallpapers = useCallback(
+        (themeId: string) => findDesktopTheme(themes, themeId)?.wallpapers ?? fallbackWallpapers,
+        [fallbackWallpapers, themes]
+    )
     const wallpapers = activeTheme?.wallpapers ?? fallbackWallpapers
     const layout = useMemo(() => resolveThemeLayout(activeTheme), [activeTheme])
 
@@ -158,6 +182,10 @@ export function useDesktopAppearance(
     }, [activeTheme, colorScheme, layout, theme])
 
     useEffect(() => {
+        if (settings.allowThemeFromUrl) removeThemeFromUrl()
+    }, [settings.allowThemeFromUrl])
+
+    useEffect(() => {
         if (isPersisted(settings, "theme") && theme)
             writeStorage(appearanceStorageKeys.theme(settings.storageKey), theme)
     }, [settings, theme])
@@ -182,10 +210,23 @@ export function useDesktopAppearance(
             colorSchemes,
             wallpaper,
             wallpapers,
+            getThemeWallpapers,
             setTheme,
             setColorScheme: setPreferredColorScheme,
             setWallpaper,
         }),
-        [activeTheme, colorScheme, colorSchemes, layout, setTheme, setWallpaper, theme, themes, wallpaper, wallpapers]
+        [
+            activeTheme,
+            colorScheme,
+            colorSchemes,
+            getThemeWallpapers,
+            layout,
+            setTheme,
+            setWallpaper,
+            theme,
+            themes,
+            wallpaper,
+            wallpapers,
+        ]
     )
 }

@@ -173,3 +173,41 @@ export const flatWallpapers: DesktopWallpaperDefinition[] = [
         background: { light: "#11966a", dark: "#0a4a35" },
     },
 ]
+
+export const terminalWallpapers: DesktopWallpaperDefinition[] = [
+    {
+        id: "phosphor",
+        label: "Phosphor",
+        description: "A faint glow at the center of the tube.",
+        background: "radial-gradient(ellipse at center, #08200f 0%, #030a05 55%, #010301 100%)",
+    },
+    {
+        id: "crosshair",
+        label: "Crosshair",
+        description: "A dim grid of plus signs.",
+        background: pixelPattern(
+            [
+                "............",
+                "............",
+                "............",
+                "............",
+                ".....#......",
+                "....###.....",
+                ".....#......",
+                "............",
+                "............",
+                "............",
+                "............",
+                "............",
+            ],
+            "#0d3a1b",
+            "#020604"
+        ),
+    },
+    {
+        id: "black",
+        label: "Black",
+        description: "Nothing but the tube.",
+        background: "#000000",
+    },
+]

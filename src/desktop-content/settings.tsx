@@ -7,5 +7,7 @@ export const desktopSettings: DesktopSettings = {
     storageKey: "web-desktop-ui-demo",
     wallpaper: "hills",
     openOnSingleClick: false,
+    // Links such as ?theme=1995 open the desktop in that theme.
+    allowThemeFromUrl: true,
     mobileDock: [{ id: "file:data", icon: resolveContentIcon("csv") }, "app:about", "app:settings"],
 }
