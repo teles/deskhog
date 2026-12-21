@@ -1,0 +1,12 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": false,
+        "declaration": true,
+        "emitDeclarationOnly": true,
+        "outDir": "dist/desktop-ui",
+        "rootDir": "src/desktop-ui"
+    },
+    "include": ["src/desktop-ui"],
+    "exclude": ["src/desktop-ui/__tests__"]
+}
