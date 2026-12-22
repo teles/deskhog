@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react"
-import { FcDisclaimer, FcExternal } from "react-icons/fc"
 import { useDesktop } from "../DesktopContext"
 import { findFile, getFileExtension } from "../fileTree"
 import { resolveFileViewer } from "../fileViewers"
 import type { DesktopAppProps, DesktopFile } from "../types"
+import { DesktopIconView } from "../components/DesktopIconView"
 
 interface FileViewerData {
     fileId?: string
@@ -73,7 +73,7 @@ function MarkdownPreview({ content }: { content: string }) {
 function UnsupportedFile({ file }: { file: DesktopFile }) {
     return (
         <div className="desktop-ui__empty-state min-h-full grid place-content-center justify-items-center gap-2 text-desk-muted text-center p-6">
-            <FcDisclaimer size={30} />
+            <DesktopIconView icon="alert" size={30} variant="inline" />
             <p>No viewer is registered for {getFileExtension(file)} files.</p>
         </div>
     )
@@ -235,7 +235,7 @@ export function FileViewerApp({ windowId, data }: DesktopAppProps<FileViewerData
     if (!file) {
         return (
             <div className="desktop-ui__empty-state min-h-full grid place-content-center justify-items-center gap-2 text-desk-muted text-center p-6">
-                <FcDisclaimer size={30} />
+                <DesktopIconView icon="alert" size={30} variant="inline" />
                 <p>File not found.</p>
             </div>
         )
@@ -273,7 +273,7 @@ export function FileViewerApp({ windowId, data }: DesktopAppProps<FileViewerData
     if (file.kind === "pdf" && file.url) {
         return (
             <iframe
-                className="desktop-ui__iframe-viewer w-full h-full border-0 bg-white"
+                className="desktop-ui__iframe-viewer w-full h-full border-0 bg-desk-document"
                 src={file.url}
                 title={file.name}
             />
@@ -304,7 +304,7 @@ export function FileViewerApp({ windowId, data }: DesktopAppProps<FileViewerData
         return (
             <div className="desktop-ui__url-viewer">
                 <a className="desktop-ui__url-open-link" href={file.url} target="_blank" rel="noreferrer">
-                    Open in browser <FcExternal size={14} />
+                    Open in browser <DesktopIconView icon="external" size={14} variant="inline" />
                 </a>
                 <iframe src={file.url} title={file.name} />
             </div>

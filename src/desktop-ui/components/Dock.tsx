@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react"
-import { FcCancel, FcCollapse, FcPlus, FcServices, FcStart, FcViewDetails } from "react-icons/fc"
 import { DesktopContextMenu } from "./DesktopContextMenu"
+import { DesktopIconView } from "./DesktopIconView"
 import { useDesktop } from "../DesktopContext"
 import type { DesktopMenuItem } from "../menuTypes"
-import type { DesktopApp, DesktopWindow } from "../types"
+import type { DesktopApp, DesktopIcon, DesktopWindow } from "../types"
 
 interface DockItem {
     app: DesktopApp
-    icon: React.ReactNode
+    icon: DesktopIcon | undefined
     windows: DesktopWindow[]
 }
 
@@ -68,7 +68,7 @@ export function Dock() {
         const items: DesktopMenuItem[] = [
             {
                 label: topWindow ? "New window" : "Open",
-                icon: <FcPlus size={14} />,
+                icon: "plus",
                 onSelect: () => {
                     openApp(app.id)
                     setContextMenu(undefined)
@@ -76,7 +76,7 @@ export function Dock() {
             },
             {
                 label: "Focus latest window",
-                icon: <FcStart size={14} />,
+                icon: "play",
                 disabled: !topWindow,
                 onSelect: () => {
                     if (topWindow) restoreWindow(topWindow.id)
@@ -85,7 +85,7 @@ export function Dock() {
             },
             {
                 label: "Minimize app windows",
-                icon: <FcCollapse size={14} />,
+                icon: "minimize",
                 disabled: appWindows.length === 0,
                 onSelect: () => {
                     appWindows.forEach((window) => minimizeWindow(window.id))
@@ -94,7 +94,7 @@ export function Dock() {
             },
             {
                 label: "Close app windows",
-                icon: <FcCancel size={14} />,
+                icon: "close",
                 disabled: appWindows.length === 0,
                 variant: "danger",
                 onSelect: () => {
@@ -105,7 +105,7 @@ export function Dock() {
             { type: "separator" },
             {
                 label: "Show active windows",
-                icon: <FcViewDetails size={14} />,
+                icon: "windows",
                 onSelect: () => {
                     setActiveWindowsPanelOpen(true)
                     setContextMenu(undefined)
@@ -150,7 +150,7 @@ export function Dock() {
                             type="button"
                         >
                             <span className="desktop-ui__dock-icon" aria-hidden="true">
-                                {icon || <FcServices size={36} />}
+                                <DesktopIconView icon={icon} fallback="app" size={36} variant="tile" />
                             </span>
                             {isOpen && <span className="desktop-ui__dock-dot" aria-hidden="true" />}
                             {appWindows.length > 1 && (

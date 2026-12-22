@@ -1,22 +1,11 @@
-import {
-    FcCancel,
-    FcCheckmark,
-    FcCollapse,
-    FcExpand,
-    FcLandscape,
-    FcNext,
-    FcNightLandscape,
-    FcOpenedFolder,
-    FcPrevious,
-    FcViewDetails,
-} from "react-icons/fc"
-import { LuMaximize2, LuMinimize2, LuWifi, LuWifiOff } from "react-icons/lu"
+import { getAppearanceMenuItems } from "../appearanceMenu"
+import { DesktopIconView } from "./DesktopIconView"
 import { MenuBar } from "./MenuBar"
 import { useDesktop } from "../DesktopContext"
 import type { DesktopMenu, DesktopMenuItem } from "../menuTypes"
 import type { DesktopFile } from "../types"
 import { useFullscreen } from "../useFullscreen"
-import { desktopWallpapers } from "../wallpapers"
+import { hasWebsiteView } from "../view"
 
 function Clock() {
     const time = new Intl.DateTimeFormat(undefined, {
@@ -24,10 +13,11 @@ function Clock() {
         minute: "2-digit",
     }).format(new Date())
 
-    return <span className="desktop-ui__clock min-w-[50px] text-desk-muted text-[12.5px] text-right">{time}</span>
+    return <span className="desktop-ui__clock min-w-[50px] text-right">{time}</span>
 }
 
 export function Taskbar() {
+    const desktop = useDesktop()
     const {
         apps,
         closeAllWindows,
@@ -40,16 +30,17 @@ export function Taskbar() {
         openFile,
         settings,
         setActiveWindowsPanelOpen,
-        setTheme,
-        setWallpaper,
+        setColorScheme,
+        setView,
         snapWindow,
-        theme,
-        wallpaper,
+        colorScheme,
+        colorSchemes,
         wifiEnabled,
         setWifiEnabled,
         windows,
-    } = useDesktop()
+    } = desktop
     const { isFullscreen, isFullscreenSupported, toggleFullscreen } = useFullscreen()
+    const websiteAvailable = hasWebsiteView(settings)
 
     const visibleApps = apps.filter((app) => app.showInTaskbar !== false)
     const activeWindows = windows.filter((window) => window.status !== "closing")
@@ -66,53 +57,30 @@ export function Taskbar() {
             items: [
                 {
                     label: "Open files",
-                    icon: <FcOpenedFolder size={14} />,
+                    icon: "folder-open",
                     onSelect: () => openApp("file-explorer"),
                 },
                 {
                     label: "Active windows",
-                    icon: <FcViewDetails size={14} />,
+                    icon: "windows",
                     disabled: activeWindows.length === 0,
                     onSelect: () => setActiveWindowsPanelOpen(true),
                 },
                 { type: "separator" },
-                {
-                    type: "submenu",
-                    label: "Theme",
-                    icon: theme === "light" ? <FcLandscape size={14} /> : <FcNightLandscape size={14} />,
-                    items: [
-                        {
-                            label: "Light",
-                            icon: theme === "light" ? <FcCheckmark size={14} /> : undefined,
-                            onSelect: () => setTheme("light"),
-                        },
-                        {
-                            label: "Dark",
-                            icon: theme === "dark" ? <FcCheckmark size={14} /> : undefined,
-                            onSelect: () => setTheme("dark"),
-                        },
-                    ],
-                },
-                {
-                    type: "submenu",
-                    label: "Wallpaper",
-                    icon: <FcViewDetails size={14} />,
-                    items: desktopWallpapers.map((candidate) => ({
-                        label: candidate.label,
-                        icon: wallpaper === candidate.id ? <FcCheckmark size={14} /> : undefined,
-                        onSelect: () => setWallpaper(candidate.id),
-                    })),
-                },
+                ...getAppearanceMenuItems(desktop),
+                ...(websiteAvailable
+                    ? [{ label: "View as website", icon: "globe", onSelect: () => setView("website") }]
+                    : []),
                 {
                     label: wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on",
-                    icon: wifiEnabled ? <LuWifi size={14} /> : <LuWifiOff size={14} />,
+                    icon: wifiEnabled ? "wifi" : "wifi-off",
                     onSelect: () => setWifiEnabled(!wifiEnabled),
                 },
                 ...(isFullscreenSupported
                     ? [
                           {
                               label: isFullscreen ? "Exit fullscreen" : "Enter fullscreen",
-                              icon: isFullscreen ? <LuMinimize2 size={14} /> : <LuMaximize2 size={14} />,
+                              icon: isFullscreen ? "fullscreen-exit" : "fullscreen",
                               onSelect: toggleFullscreen,
                           },
                       ]
@@ -120,7 +88,7 @@ export function Taskbar() {
                 { type: "separator" },
                 {
                     label: "Close all windows",
-                    icon: <FcCancel size={14} />,
+                    icon: "close",
                     disabled: activeWindows.length === 0,
                     onSelect: closeAllWindows,
                 },
@@ -139,13 +107,13 @@ export function Taskbar() {
             items: [
                 {
                     label: "Minimize",
-                    icon: <FcCollapse size={14} />,
+                    icon: "minimize",
                     disabled: !focusedWindow,
                     onSelect: () => focusedWindow && minimizeWindow(focusedWindow.id),
                 },
                 {
                     label: focusedWindow?.isMaximized ? "Restore" : "Maximize",
-                    icon: <FcExpand size={14} />,
+                    icon: focusedWindow?.isMaximized ? "restore" : "maximize",
                     disabled: !focusedWindow,
                     onSelect: () => focusedWindow && maximizeWindow(focusedWindow.id),
                 },
@@ -156,12 +124,12 @@ export function Taskbar() {
                     items: [
                         {
                             label: "Left half",
-                            icon: <FcPrevious size={14} />,
+                            icon: "chevron-left",
                             onSelect: () => focusedWindow && snapWindow(focusedWindow.id, "left"),
                         },
                         {
                             label: "Right half",
-                            icon: <FcNext size={14} />,
+                            icon: "chevron-right",
                             onSelect: () => focusedWindow && snapWindow(focusedWindow.id, "right"),
                         },
                     ],
@@ -177,7 +145,7 @@ export function Taskbar() {
     ]
 
     return (
-        <header className="desktop-ui__taskbar relative z-[1000] min-h-[34px] grid gap-2 items-center px-1.5 py-0.5 border-b border-desk-border bg-desk-bg-soft backdrop-blur-[18px]">
+        <header className="desktop-ui__taskbar relative z-[1000] grid gap-2 items-center px-1.5 py-0.5">
             <div className="desktop-ui__taskbar-left flex items-center gap-1.5 min-w-0">
                 <button className="desktop-ui__brand" type="button" onClick={() => openApp("file-explorer")}>
                     <span className="desktop-ui__brand-mark" />
@@ -187,21 +155,34 @@ export function Taskbar() {
             </div>
 
             <div className="desktop-ui__taskbar-right flex items-center gap-1.5 min-w-0">
-                <button
-                    className="desktop-ui__icon-button"
-                    type="button"
-                    aria-label="Toggle theme"
-                    onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-                >
-                    {theme === "light" ? <FcNightLandscape size={16} /> : <FcLandscape size={16} />}
-                </button>
+                {websiteAvailable && (
+                    <button
+                        className="desktop-ui__button desktop-ui__website-toggle"
+                        type="button"
+                        title="View as website"
+                        onClick={() => setView("website")}
+                    >
+                        <DesktopIconView icon="globe" size={15} variant="inline" />
+                        Website
+                    </button>
+                )}
+                {colorSchemes.length > 1 && (
+                    <button
+                        className="desktop-ui__icon-button"
+                        type="button"
+                        aria-label={colorScheme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+                        onClick={() => setColorScheme(colorScheme === "light" ? "dark" : "light")}
+                    >
+                        <DesktopIconView icon={colorScheme === "light" ? "moon" : "sun"} size={16} />
+                    </button>
+                )}
                 <button
                     className="desktop-ui__icon-button desktop-ui__windows-count"
                     type="button"
                     aria-label="Open active windows panel"
                     onClick={() => setActiveWindowsPanelOpen(true)}
                 >
-                    <FcViewDetails size={16} />
+                    <DesktopIconView icon="windows" size={16} />
                     <span>{activeWindows.length}</span>
                 </button>
                 <button
@@ -214,7 +195,7 @@ export function Taskbar() {
                     aria-pressed={wifiEnabled}
                     onClick={() => setWifiEnabled(!wifiEnabled)}
                 >
-                    {wifiEnabled ? <LuWifi size={16} /> : <LuWifiOff size={16} />}
+                    <DesktopIconView icon={wifiEnabled ? "wifi" : "wifi-off"} size={16} />
                 </button>
                 {isFullscreenSupported && (
                     <button
@@ -225,7 +206,7 @@ export function Taskbar() {
                         aria-pressed={isFullscreen}
                         onClick={toggleFullscreen}
                     >
-                        {isFullscreen ? <LuMinimize2 size={16} /> : <LuMaximize2 size={16} />}
+                        <DesktopIconView icon={isFullscreen ? "fullscreen-exit" : "fullscreen"} size={16} />
                     </button>
                 )}
                 <Clock />
@@ -239,11 +220,11 @@ function fileToMenuItem(file: DesktopFile, openFile: (fileId: string) => unknown
         return {
             type: "submenu",
             label: file.name,
-            icon: file.icon || <FcOpenedFolder size={14} />,
+            icon: file.icon || "folder",
             items: [
                 {
                     label: "Open folder",
-                    icon: file.icon || <FcOpenedFolder size={14} />,
+                    icon: file.icon || "folder",
                     onSelect: () => openFile(file.id),
                 },
                 ...(file.children && file.children.length > 0 ? [{ type: "separator" as const }] : []),

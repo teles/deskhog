@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import {
     defineDesktopApp,
-    desktopWallpapers,
-    isDesktopWallpaper,
+    findDesktopWallpaper,
+    listDesktopThemes,
+    matchDesktopTheme,
     useDesktop,
     type DesktopFile,
+    type DesktopThemeDefinition,
     type DesktopWindow,
 } from "../../../desktop-ui"
 
@@ -35,6 +37,7 @@ const commands = [
     "inspect",
     "launch",
     "ls",
+    "mode",
     "open",
     "pwd",
     "theme",
@@ -44,10 +47,17 @@ const commands = [
     "windows",
 ]
 
-const wallpaperNames = desktopWallpapers.map((wallpaper) => wallpaper.id)
 const quickCommands = ["help", "apps", "files", "theme", "wallpaper"]
 
 const welcomeBanner = String.raw``
+
+/** "Bevel (1995)", or just the label when there is no era or it repeats the label. */
+function describeTheme(theme: DesktopThemeDefinition) {
+    return theme.era && theme.era !== theme.label ? `${theme.label} (${theme.era})` : theme.label
+}
+
+/** Id of the hidden theme that the unlisted `crt` command switches on. */
+const crtThemeId = "terminal"
 
 function normalize(value: string) {
     return value.trim().toLowerCase()
@@ -159,10 +169,15 @@ function TerminalApp() {
         openApp,
         openFile,
         restoreWindow,
+        colorScheme,
+        colorSchemes,
+        setColorScheme,
         setTheme,
         setWallpaper,
         theme,
+        themes,
         wallpaper,
+        wallpapers,
         windows,
     } = useDesktop()
     const [cwd, setCwd] = useState<DesktopFile[]>([])
@@ -187,6 +202,8 @@ function TerminalApp() {
         },
     ])
     const lineIdRef = useRef(4)
+    /** The theme to return to on `crt off`. */
+    const themeBeforeCrtRef = useRef<string>()
     const inputRef = useRef<HTMLInputElement>(null)
     const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -270,7 +287,8 @@ function TerminalApp() {
                             ["windows", "List open and minimized windows."],
                             ["focus <target>", "Restore/focus a matching window."],
                             ["close <target|all>", "Close matching windows."],
-                            ["theme [light|dark]", "Read or change the desktop theme."],
+                            ["theme [name]", "Read or change the desktop theme."],
+                            ["mode [light|dark]", "Read or change light or dark mode."],
                             ["wallpaper [name]", "Read or change wallpaper."],
                             ["tree [path]", "Print a folder tree."],
                             ["inspect <target>", "Show metadata for an app, file, or window."],
@@ -279,6 +297,7 @@ function TerminalApp() {
                             ["clear", "Clear the terminal."],
                         ])
                     ),
+                    nextLine("muted", "Not every command is listed here."),
                 ]
 
             case "ls": {
@@ -403,16 +422,68 @@ function TerminalApp() {
                 return [nextLine("success", `Closing ${matches.length} window${matches.length === 1 ? "" : "s"}.`)]
             }
 
-            case "theme":
-                if (!args[0]) return [nextLine("normal", `Theme: ${theme}`)]
-                if (args[0] !== "light" && args[0] !== "dark") return [nextLine("error", "Usage: theme light|dark")]
-                setTheme(args[0])
-                return [nextLine("success", `Theme set to ${args[0]}.`)]
+            case "theme": {
+                const listed = listDesktopThemes(themes)
+                const usage = `Usage: theme ${listed.map((candidate) => candidate.label.toLowerCase()).join("|")}`
+                const current = themes.find((candidate) => candidate.id === theme)
+                if (!args[0]) {
+                    return [
+                        nextLine("normal", `Theme: ${current ? describeTheme(current) : theme}`),
+                        nextLine("muted", usage),
+                    ]
+                }
+
+                const name = args[0].toLowerCase()
+                // `theme light|dark` changed the color scheme before themes existed.
+                if (name === "light" || name === "dark") return runCommand(`mode ${name}`)
+
+                const match = matchDesktopTheme(themes, name)
+                if (!match) return [nextLine("error", usage)]
+                setTheme(match.id)
+                return [nextLine("success", `Theme set to ${describeTheme(match)}.`)]
+            }
+
+            // Unlisted: switches the hidden phosphor theme on and off.
+            case "crt": {
+                const tube = themes.find((candidate) => candidate.id === crtThemeId)
+                if (!tube) return [nextLine("error", "crt: no tube installed.")]
+
+                const isOn = theme === tube.id
+                const action = normalize(args[0] ?? (isOn ? "off" : "on"))
+                if (action !== "on" && action !== "off") return [nextLine("error", "Usage: crt [on|off]")]
+
+                if (action === "off") {
+                    if (!isOn) return [nextLine("muted", "The tube is already off.")]
+                    const back = matchDesktopTheme(themes, themeBeforeCrtRef.current) ?? listDesktopThemes(themes)[0]
+                    if (!back) return [nextLine("error", "crt: nothing to go back to.")]
+                    setTheme(back.id)
+                    return [nextLine("success", `Tube off. Back to ${describeTheme(back)}.`)]
+                }
+
+                if (isOn) return [nextLine("muted", "The tube is already warm. Type `crt off` to switch it off.")]
+                themeBeforeCrtRef.current = theme
+                setTheme(tube.id)
+                return [
+                    nextLine("muted", "Degaussing..."),
+                    nextLine("muted", "Warming up the phosphor..."),
+                    nextLine("success", "CRT on. Type `crt off` to go back."),
+                ]
+            }
+
+            case "mode":
+                if (!args[0]) return [nextLine("normal", `Mode: ${colorScheme}`)]
+                if (args[0] !== "light" && args[0] !== "dark") return [nextLine("error", "Usage: mode light|dark")]
+                if (!colorSchemes.includes(args[0])) {
+                    const label = themes.find((candidate) => candidate.id === theme)?.label ?? theme
+                    return [nextLine("error", `The ${label} theme only supports ${colorSchemes.join(" and ")} mode.`)]
+                }
+                setColorScheme(args[0])
+                return [nextLine("success", `Mode set to ${args[0]}.`)]
 
             case "wallpaper":
                 if (!args[0]) return [nextLine("normal", `Wallpaper: ${wallpaper}`)]
-                if (!isDesktopWallpaper(args[0])) {
-                    return [nextLine("error", `Usage: wallpaper ${wallpaperNames.join("|")}`)]
+                if (!findDesktopWallpaper(wallpapers, args[0])) {
+                    return [nextLine("error", `Usage: wallpaper ${wallpapers.map((option) => option.id).join("|")}`)]
                 }
                 setWallpaper(args[0])
                 return [nextLine("success", `Wallpaper set to ${args[0]}.`)]
@@ -618,10 +689,14 @@ function TerminalApp() {
                     execute()
                 }}
             >
-                <div className="desktop-ui__terminal-quick-actions" aria-label="Common commands">
+                <div
+                    className="hidden in-[.desktop-ui--mobile]:flex gap-1.5 mb-2 overflow-x-auto pb-px"
+                    aria-label="Common commands"
+                >
                     {quickCommands.map((command) => (
                         <button
                             key={command}
+                            className="min-h-8 flex-none border border-[#1f3a32] rounded-full bg-[#0d231a] px-2.5 text-[12px] text-[#86efac] cursor-pointer hover:border-[#34d399] hover:bg-[#123124] focus-visible:border-[#34d399] focus-visible:bg-[#123124]"
                             type="button"
                             onClick={() => {
                                 setInput(command)

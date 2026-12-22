@@ -1,14 +1,20 @@
 import { createContext, useContext } from "react"
 import type {
     DesktopApp,
+    DesktopColorScheme,
     DesktopContextMenus,
+    DesktopThemeDefinition,
+    DesktopThemeLayout,
+    DesktopView,
     DesktopFile,
     DesktopFileViewerDefinition,
     DesktopFileViewerMap,
-    DesktopSettings,
     DesktopWallpaper,
+    DesktopWallpaperDefinition,
+    DesktopWidget,
     DesktopWindow,
     OpenWindowInput,
+    ResolvedDesktopSettings,
 } from "./types"
 
 export interface DesktopContextValue {
@@ -17,11 +23,34 @@ export interface DesktopContextValue {
     fileViewers: DesktopFileViewerMap
     fileViewerRegistry: DesktopFileViewerDefinition[]
     contextMenus: DesktopContextMenus
-    settings: Required<DesktopSettings>
-    theme: "light" | "dark"
+    /** Widgets in display order. */
+    widgets: DesktopWidget[]
+    settings: ResolvedDesktopSettings
+    /** Active theme id. */
+    theme: string
+    /** Active theme definition. */
+    activeTheme: DesktopThemeDefinition | undefined
+    /** Registered themes, including hidden ones. List them with `listDesktopThemes(themes, theme)`. */
+    themes: DesktopThemeDefinition[]
+    /** Layout options of the active theme, with defaults applied. */
+    layout: DesktopThemeLayout
+    /** Active color scheme: the preferred one when the theme supports it, otherwise the theme's default. */
+    colorScheme: DesktopColorScheme
+    /** Color schemes the active theme supports. */
+    colorSchemes: DesktopColorScheme[]
     wallpaper: DesktopWallpaper
+    /** Wallpapers offered by the active theme. */
+    wallpapers: DesktopWallpaperDefinition[]
+    /** The wallpapers a theme offers: its own list, or the provider's when it has none. */
+    getThemeWallpapers: (themeId: string) => DesktopWallpaperDefinition[]
+    /** The desktop or the website view. Stays `"desktop"` unless `settings.website` is set. */
+    view: DesktopView
+    setView: (view: DesktopView) => void
     wifiEnabled: boolean
-    setTheme: (theme: "light" | "dark") => void
+    /** Selects a theme by id. `"light"` and `"dark"` set the color scheme instead, for compatibility. */
+    setTheme: (themeId: string) => void
+    setColorScheme: (colorScheme: DesktopColorScheme) => void
+    /** Selects a wallpaper for the active theme. */
     setWallpaper: (wallpaper: DesktopWallpaper) => void
     setWifiEnabled: (enabled: boolean) => void
     windows: DesktopWindow[]

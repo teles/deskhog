@@ -1,31 +1,7 @@
 import { defineDesktopApp } from "../../../desktop-ui"
+import { featuredProjects, projectsCatalog } from "../../projects"
 
-const featuredProjects = [
-    {
-        id: "boopups",
-        name: "boopups.com",
-        href: "https://boopups.com",
-        description: "Interactive experiments and playful web tools.",
-    },
-    {
-        id: "pairmodoro",
-        name: "pairmodoro.com",
-        href: "https://pairmodoro.com",
-        description: "Pomodoro flow designed for pair programming sessions.",
-    },
-    {
-        id: "visual-csp",
-        name: "visual-csp",
-        href: "https://github.com/teles/visual-csp",
-        description: "Visual CSP editor and playground.",
-    },
-    {
-        id: "more-projects",
-        name: "More projects",
-        href: "https://teles.dev.br/projects",
-        description: "See the full catalog of shipped side projects.",
-    },
-]
+const projectCards = [...featuredProjects, { id: "more-projects", ...projectsCatalog }]
 
 function AboutApp() {
     return (
@@ -54,7 +30,7 @@ function AboutApp() {
             <section className="mt-5 grid gap-2.5">
                 <h2 className="m-0 text-[16px]">Featured projects</h2>
                 <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
-                    {featuredProjects.map((project) => (
+                    {projectCards.map((project) => (
                         <a
                             className="block rounded-desk border border-desk-border bg-desk-bg-soft p-3 text-desk-text no-underline hover:border-desk-border-strong"
                             href={project.href}

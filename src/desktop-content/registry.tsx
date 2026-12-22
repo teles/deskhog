@@ -7,6 +7,8 @@ import {
     type DesktopFileDefinition,
     type DesktopFileInput,
     type DesktopFileViewerDefinition,
+    type DesktopWidget,
+    type DesktopWidgetDefinition,
 } from "../desktop-ui"
 import { resolveContentIcon } from "./icons"
 
@@ -16,6 +18,8 @@ interface DesktopContentModule {
     desktopFile?: DesktopFileDefinition
     desktopFiles?: DesktopFileDefinition[]
     fileViewers?: DesktopFileViewerDefinition[]
+    desktopWidget?: DesktopWidgetDefinition
+    desktopWidgets?: DesktopWidgetDefinition[]
 }
 
 const markdownModules = import.meta.glob<string>("./items/**/*.md", {
@@ -32,10 +36,10 @@ function sourcePath(path: string) {
     return path.replace("./items/", "")
 }
 
-function sortByOrder<T extends { name: string; order?: number }>(items: T[]): T[] {
+function sortByOrder<T extends { order?: number }>(items: T[], label: (item: T) => string): T[] {
     return [...items].sort((left, right) => {
         const order = (left.order ?? 1000) - (right.order ?? 1000)
-        return order === 0 ? left.name.localeCompare(right.name, undefined, { sensitivity: "base" }) : order
+        return order === 0 ? label(left).localeCompare(label(right), undefined, { sensitivity: "base" }) : order
     })
 }
 
@@ -43,15 +47,20 @@ function resolveApp(app: DesktopAppDefinition): DesktopApp {
     const { icon, order: _order, ...rest } = app
     return {
         ...rest,
-        icon: resolveContentIcon(icon, 32),
+        icon: resolveContentIcon(icon),
     }
+}
+
+function resolveWidget(widget: DesktopWidgetDefinition): DesktopWidget {
+    const { icon, order: _order, ...rest } = widget
+    return { ...rest, icon: resolveContentIcon(icon) }
 }
 
 function resolveFile(file: DesktopFileDefinition): DesktopFileInput {
     const { icon, order: _order, folder: _folder, children, ...rest } = file
     return {
         ...rest,
-        icon: resolveContentIcon(icon, 32),
+        icon: resolveContentIcon(icon),
         children: children?.map(resolveFile),
     }
 }
@@ -70,7 +79,13 @@ const fileDefinitions = moduleValues.flatMap((module) => [
     ...(module.desktopFiles || []),
 ])
 
-export const desktopApps = sortByOrder(appDefinitions).map(resolveApp)
+const widgetDefinitions = moduleValues.flatMap((module) => [
+    ...(module.desktopWidget ? [module.desktopWidget] : []),
+    ...(module.desktopWidgets || []),
+])
+
+export const desktopApps = sortByOrder(appDefinitions, (app) => app.name).map(resolveApp)
+export const desktopWidgets = sortByOrder(widgetDefinitions, (widget) => widget.title).map(resolveWidget)
 export const desktopFiles = buildDesktopFileTree([...markdownFiles, ...fileDefinitions]).map(resolveFile)
 export const desktopFileViewers = moduleValues.flatMap((module) => module.fileViewers || [])
 
@@ -78,13 +93,13 @@ export const desktopContextMenus: DesktopContextMenus = {
     desktop: (_target, desktop) => [
         {
             label: "Open Notes",
-            icon: resolveContentIcon("notes", 14),
+            icon: resolveContentIcon("notes"),
             onSelect: () => desktop.openApp("notes", { seed: "Opened from context menu" }),
         },
         {
             type: "submenu",
             label: "Open app",
-            icon: resolveContentIcon("idea", 14),
+            icon: resolveContentIcon("idea"),
             items: desktop.apps
                 .filter((app) => app.showInTaskbar !== false)
                 .map((app) => ({

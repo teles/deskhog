@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { FcOpenedFolder } from "react-icons/fc"
+import { useDesktopAppearance } from "./appearance"
+import { useDesktopView } from "./view"
 import { builtInApps } from "./apps"
 import { DesktopContext } from "./DesktopContext"
+import { DesktopGlyphContext } from "./DesktopGlyphContext"
+import { desktopGlyphs, type DesktopGlyphSet } from "./glyphs"
+import { retroTheme } from "./themes"
 import type {
     DesktopApp,
     DesktopContextMenus,
@@ -12,13 +16,16 @@ import type {
     DesktopFileViewerMap,
     DesktopPersistenceSettings,
     DesktopSettings,
-    DesktopWallpaper,
+    DesktopThemeDefinition,
+    DesktopWallpaperDefinition,
     DesktopWindow,
     OpenWindowInput,
+    ResolvedDesktopSettings,
+    DesktopWidget,
 } from "./types"
 import { findFile, normalizeFileTree, resolveFileSource } from "./fileTree"
 import { createWindowId, isTypingTarget } from "./utils"
-import { isDesktopWallpaper } from "./wallpapers"
+import { desktopWallpapers } from "./wallpapers"
 import {
     defaultMinSize,
     windowCloseAnimationMs,
@@ -27,23 +34,30 @@ import {
     type WorkspaceBounds,
 } from "./windowReducer"
 
-const defaultSettings: Required<DesktopSettings> = {
+const defaultPersistence = {
+    theme: true,
+    colorScheme: true,
+    wallpaper: true,
+    view: true,
+    windows: true,
+} satisfies DesktopPersistenceSettings
+
+const defaultSettings = {
     title: "Desktop",
     storageKey: "web-desktop-ui",
-    initialTheme: "light",
-    wallpaper: "aurora",
+    initialColorScheme: "light",
     openOnSingleClick: false,
-    persistence: {
-        theme: true,
-        wallpaper: true,
-        windows: true,
-    },
-}
+    allowThemeFromUrl: false,
+    persistence: defaultPersistence,
+} satisfies ResolvedDesktopSettings
+
+const defaultThemes = [retroTheme]
 
 const emptyFiles: DesktopFileInput[] = []
 const emptyFileViewers: DesktopFileViewerMap = {}
 const emptyFileViewerRegistry: DesktopFileViewerDefinition[] = []
 const emptyContextMenus: DesktopContextMenus = {}
+const emptyWidgets: DesktopWidget[] = []
 
 type PersistedWindowStatus = Exclude<DesktopWindow["status"], "closing">
 
@@ -64,19 +78,16 @@ interface PersistedWindowLayout {
     isMaximized?: boolean
 }
 
-function isPersistenceEnabled(settings: Required<DesktopSettings>, key: keyof DesktopPersistenceSettings) {
+function isWindowPersistenceEnabled(settings: ResolvedDesktopSettings) {
     if (typeof settings.persistence === "boolean") return settings.persistence
-    return settings.persistence[key] ?? false
+    return settings.persistence.windows ?? false
 }
 
-function resolveDesktopSettings(settings: DesktopSettings): Required<DesktopSettings> {
+function resolveDesktopSettings(settings: DesktopSettings): ResolvedDesktopSettings {
     const persistence =
         typeof settings.persistence === "object"
-            ? {
-                  ...(typeof defaultSettings.persistence === "object" ? defaultSettings.persistence : {}),
-                  ...settings.persistence,
-              }
-            : (settings.persistence ?? defaultSettings.persistence)
+            ? { ...defaultPersistence, ...settings.persistence }
+            : (settings.persistence ?? defaultPersistence)
 
     return {
         ...defaultSettings,
@@ -85,38 +96,8 @@ function resolveDesktopSettings(settings: DesktopSettings): Required<DesktopSett
     }
 }
 
-function getThemeStorageKey(settings: Required<DesktopSettings>) {
-    return `${settings.storageKey}:theme`
-}
-
-function getWallpaperStorageKey(settings: Required<DesktopSettings>) {
-    return `${settings.storageKey}:wallpaper`
-}
-
-function getWindowLayoutStorageKey(settings: Required<DesktopSettings>) {
+function getWindowLayoutStorageKey(settings: ResolvedDesktopSettings) {
     return `${settings.storageKey}:windows`
-}
-
-function readPersistedTheme(settings: Required<DesktopSettings>) {
-    if (!isPersistenceEnabled(settings, "theme") || typeof localStorage === "undefined") return settings.initialTheme
-
-    try {
-        const saved = localStorage.getItem(getThemeStorageKey(settings))
-        return saved === "light" || saved === "dark" ? saved : settings.initialTheme
-    } catch {
-        return settings.initialTheme
-    }
-}
-
-function readPersistedWallpaper(settings: Required<DesktopSettings>) {
-    if (!isPersistenceEnabled(settings, "wallpaper") || typeof localStorage === "undefined") return settings.wallpaper
-
-    try {
-        const saved = localStorage.getItem(getWallpaperStorageKey(settings))
-        return isDesktopWallpaper(saved) ? saved : settings.wallpaper
-    } catch {
-        return settings.wallpaper
-    }
 }
 
 function toSerializableData(data: unknown): unknown {
@@ -203,6 +184,14 @@ export interface DesktopProviderProps {
     fileViewers?: DesktopFileViewerMap
     fileViewerRegistry?: DesktopFileViewerDefinition[]
     contextMenus?: DesktopContextMenus
+    /** Widgets for the desktop's widget column and the top of the mobile launcher, in display order. */
+    widgets?: DesktopWidget[]
+    /** Themes visitors can choose from; the first is the default. Defaults to `[retroTheme]`. */
+    themes?: DesktopThemeDefinition[]
+    /** Wallpapers for themes that do not bring their own. Defaults to the built-in `desktopWallpapers`. */
+    wallpapers?: DesktopWallpaperDefinition[]
+    /** Glyphs added to or replacing the built-in `desktopGlyphs`. */
+    glyphs?: DesktopGlyphSet
     settings?: DesktopSettings
 }
 
@@ -214,12 +203,17 @@ export function DesktopProvider({
     fileViewers = emptyFileViewers,
     fileViewerRegistry = emptyFileViewerRegistry,
     contextMenus = emptyContextMenus,
+    widgets = emptyWidgets,
+    themes = defaultThemes,
+    wallpapers = desktopWallpapers,
+    glyphs,
     settings = {},
 }: DesktopProviderProps) {
     const resolvedSettings = useMemo(() => resolveDesktopSettings(settings), [settings])
     const workspaceRef = useRef<HTMLDivElement>(null)
-    const [theme, setTheme] = useState<"light" | "dark">(() => readPersistedTheme(resolvedSettings))
-    const [wallpaper, setWallpaper] = useState<DesktopWallpaper>(() => readPersistedWallpaper(resolvedSettings))
+    const appearance = useDesktopAppearance(resolvedSettings, themes, wallpapers)
+    const { view, setView } = useDesktopView(resolvedSettings)
+    const glyphSet = useMemo(() => (glyphs ? { ...desktopGlyphs, ...glyphs } : desktopGlyphs), [glyphs])
     const [wifiEnabled, setWifiEnabled] = useState(true)
     const [windows, setWindows] = useState<DesktopWindow[]>([])
     const windowsRef = useRef(windows)
@@ -250,9 +244,10 @@ export function DesktopProvider({
     const focusedWindow = useMemo(() => {
         return windows
             .filter((window) => window.status === "open")
-            .reduce<
-                DesktopWindow | undefined
-            >((highest, current) => (current.zIndex > (highest?.zIndex ?? -1) ? current : highest), undefined)
+            .reduce<DesktopWindow | undefined>(
+                (highest, current) => (current.zIndex > (highest?.zIndex ?? -1) ? current : highest),
+                undefined
+            )
     }, [windows])
 
     const openWindow = useCallback(
@@ -288,7 +283,7 @@ export function DesktopProvider({
                     appId: "file-explorer",
                     title: file.name,
                     data: { folderId: file.id },
-                    icon: file.icon || <FcOpenedFolder size={18} />,
+                    icon: file.icon || "folder-open",
                 })
             }
 
@@ -344,28 +339,7 @@ export function DesktopProvider({
     const cycleWindow = useCallback(() => dispatch({ type: "cycle" }), [])
 
     useEffect(() => {
-        document.documentElement.dataset.desktopTheme = theme
-        if (isPersistenceEnabled(resolvedSettings, "theme")) {
-            try {
-                localStorage.setItem(getThemeStorageKey(resolvedSettings), theme)
-            } catch {
-                // Theme persistence should never block rendering.
-            }
-        }
-    }, [resolvedSettings, theme])
-
-    useEffect(() => {
-        if (isPersistenceEnabled(resolvedSettings, "wallpaper")) {
-            try {
-                localStorage.setItem(getWallpaperStorageKey(resolvedSettings), wallpaper)
-            } catch {
-                // Wallpaper persistence should not block rendering.
-            }
-        }
-    }, [resolvedSettings, wallpaper])
-
-    useEffect(() => {
-        if (!isPersistenceEnabled(resolvedSettings, "windows") || windowLayoutHydratedRef.current) return
+        if (!isWindowPersistenceEnabled(resolvedSettings) || windowLayoutHydratedRef.current) return
         windowLayoutHydratedRef.current = true
 
         try {
@@ -386,7 +360,7 @@ export function DesktopProvider({
     }, [appMap, getWorkspaceBounds, resolvedFiles, resolvedSettings])
 
     useEffect(() => {
-        if (!isPersistenceEnabled(resolvedSettings, "windows") || !windowLayoutHydratedRef.current) return
+        if (!isWindowPersistenceEnabled(resolvedSettings) || !windowLayoutHydratedRef.current) return
 
         try {
             localStorage.setItem(
@@ -504,12 +478,12 @@ export function DesktopProvider({
             fileViewers,
             fileViewerRegistry,
             contextMenus,
-            settings: { ...resolvedSettings, wallpaper },
-            theme,
-            wallpaper,
+            widgets,
+            settings: { ...resolvedSettings, wallpaper: appearance.wallpaper },
+            ...appearance,
+            view,
+            setView,
             wifiEnabled,
-            setTheme,
-            setWallpaper,
             setWifiEnabled,
             windows,
             focusedWindow,
@@ -555,13 +529,19 @@ export function DesktopProvider({
             setWindowData,
             setWindowTitle,
             wifiEnabled,
-            wallpaper,
             snapWindow,
-            theme,
+            appearance,
             updateWindow,
+            view,
+            setView,
+            widgets,
             windows,
         ]
     )
 
-    return <DesktopContext.Provider value={value}>{children}</DesktopContext.Provider>
+    return (
+        <DesktopGlyphContext.Provider value={glyphSet}>
+            <DesktopContext.Provider value={value}>{children}</DesktopContext.Provider>
+        </DesktopGlyphContext.Provider>
+    )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
-import { FcCancel, FcCollapse } from "react-icons/fc"
 import { useDesktop } from "../DesktopContext"
+import { DesktopIconView } from "./DesktopIconView"
 
 export function ActiveWindowsPanel() {
     const {
@@ -37,7 +37,7 @@ export function ActiveWindowsPanel() {
                     onClick={() => setActiveWindowsPanelOpen(false)}
                     type="button"
                 >
-                    <FcCollapse size={18} />
+                    <DesktopIconView icon="minimize" size={18} variant="inline" />
                 </button>
             </header>
 
@@ -58,7 +58,9 @@ export function ActiveWindowsPanel() {
                             onClick={() => restoreWindow(window.id)}
                             type="button"
                         >
-                            <span aria-hidden="true">{window.icon}</span>
+                            <span aria-hidden="true">
+                                <DesktopIconView icon={window.icon} fallback="app" size={18} variant="inline" />
+                            </span>
                             <span>{window.title}</span>
                             <small>{window.status}</small>
                         </button>
@@ -68,7 +70,7 @@ export function ActiveWindowsPanel() {
                             onClick={() => closeWindow(window.id)}
                             type="button"
                         >
-                            <FcCancel size={15} />
+                            <DesktopIconView icon="close" size={15} variant="inline" />
                         </button>
                     </div>
                 ))}

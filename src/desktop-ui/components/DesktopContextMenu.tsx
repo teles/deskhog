@@ -1,21 +1,11 @@
-import {
-    FcCancel,
-    FcExpand,
-    FcFile,
-    FcLandscape,
-    FcNightLandscape,
-    FcOpenedFolder,
-    FcSynchronize,
-    FcViewDetails,
-} from "react-icons/fc"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { MenuItems } from "./MenuBar"
+import { getAppearanceMenuItems } from "../appearanceMenu"
 import { useDesktop } from "../DesktopContext"
 import type { DesktopMenuItem } from "../menuTypes"
 import type { DesktopContextMenuTarget, DesktopPoint } from "../types"
 import { getOverflowOffset } from "../utils"
-import { desktopWallpapers } from "../wallpapers"
 
 interface DesktopContextMenuProps {
     x: number
@@ -47,10 +37,6 @@ export function DesktopContextMenu({
         openApp,
         openFile,
         setActiveWindowsPanelOpen,
-        setTheme,
-        setWallpaper,
-        theme,
-        wallpaper,
         windows,
         workspaceRef,
     } = desktop
@@ -108,7 +94,7 @@ export function DesktopContextMenu({
                                   : target.file.kind === "folder"
                                     ? "Open folder"
                                     : "Open file",
-                          icon: target.file.icon || <FcFile size={14} />,
+                          icon: target.file.icon || (target.file.kind === "folder" ? "folder" : "file"),
                           onSelect: () => {
                               selectedFiles.forEach((file) => openFile(file.id))
                               onClose()
@@ -120,7 +106,7 @@ export function DesktopContextMenu({
                   ? [
                         {
                             label: "Open folder",
-                            icon: target.folder.icon || <FcOpenedFolder size={14} />,
+                            icon: target.folder.icon || "folder-open",
                             onSelect: () => {
                                 openFile(target.folder?.id || "")
                                 onClose()
@@ -140,6 +126,7 @@ export function DesktopContextMenu({
                           },
                           {
                               label: "Minimize",
+                              icon: "minimize",
                               onSelect: () => {
                                   minimizeWindow(target.window.id)
                                   onClose()
@@ -147,7 +134,7 @@ export function DesktopContextMenu({
                           },
                           {
                               label: target.window.isMaximized ? "Restore" : "Maximize",
-                              icon: <FcExpand size={14} />,
+                              icon: target.window.isMaximized ? "restore" : "maximize",
                               onSelect: () => {
                                   maximizeWindow(target.window.id)
                                   onClose()
@@ -155,7 +142,7 @@ export function DesktopContextMenu({
                           },
                           {
                               label: "Close",
-                              icon: <FcCancel size={14} />,
+                              icon: "close",
                               variant: "danger",
                               onSelect: () => {
                                   closeWindow(target.window.id)
@@ -170,7 +157,7 @@ export function DesktopContextMenu({
             ...targetItems,
             {
                 label: "Open files",
-                icon: <FcOpenedFolder size={14} />,
+                icon: "folder-open",
                 onSelect: () => {
                     openApp("file-explorer")
                     onClose()
@@ -178,7 +165,7 @@ export function DesktopContextMenu({
             },
             {
                 label: "Active windows",
-                icon: <FcViewDetails size={14} />,
+                icon: "windows",
                 disabled: activeWindows.length === 0,
                 onSelect: () => {
                     setActiveWindowsPanelOpen(true)
@@ -186,47 +173,12 @@ export function DesktopContextMenu({
                 },
             },
             { type: "separator" },
-            {
-                type: "submenu",
-                label: "Theme",
-                icon: theme === "light" ? <FcLandscape size={14} /> : <FcNightLandscape size={14} />,
-                items: [
-                    {
-                        label: "Light",
-                        icon: <FcLandscape size={14} />,
-                        onSelect: () => {
-                            setTheme("light")
-                            onClose()
-                        },
-                    },
-                    {
-                        label: "Dark",
-                        icon: <FcNightLandscape size={14} />,
-                        onSelect: () => {
-                            setTheme("dark")
-                            onClose()
-                        },
-                    },
-                ],
-            },
-            {
-                type: "submenu",
-                label: "Wallpaper",
-                icon: <FcViewDetails size={14} />,
-                items: desktopWallpapers.map((candidate) => ({
-                    label: candidate.label,
-                    icon: wallpaper === candidate.id ? <FcViewDetails size={14} /> : undefined,
-                    onSelect: () => {
-                        setWallpaper(candidate.id)
-                        onClose()
-                    },
-                })),
-            },
+            ...getAppearanceMenuItems(desktop),
             ...(onResetIcons
                 ? [
                       {
                           label: "Reset icon positions",
-                          icon: <FcSynchronize size={14} />,
+                          icon: "refresh",
                           onSelect: () => {
                               onResetIcons()
                               onClose()
@@ -237,7 +189,7 @@ export function DesktopContextMenu({
             { type: "separator" },
             {
                 label: "Close all windows",
-                icon: <FcCancel size={14} />,
+                icon: "close",
                 disabled: activeWindows.length === 0,
                 onSelect: () => {
                     closeAllWindows()
@@ -276,11 +228,7 @@ export function DesktopContextMenu({
         openApp,
         openFile,
         setActiveWindowsPanelOpen,
-        setTheme,
-        setWallpaper,
         target,
-        theme,
-        wallpaper,
         activeWindows.length,
     ])
 

@@ -8,6 +8,7 @@ import {
     type KeyboardEvent as ReactKeyboardEvent,
     type SetStateAction,
 } from "react"
+import { DesktopIconView } from "./DesktopIconView"
 import type { DesktopMenu, DesktopMenuItem } from "../menuTypes"
 import { getOverflowOffset } from "../utils"
 
@@ -269,7 +270,9 @@ function MenuList({
                         role="menuitem"
                         type="button"
                     >
-                        <span className="desktop-ui__menu-icon">{item.icon}</span>
+                        <span className="desktop-ui__menu-icon">
+                            <DesktopIconView icon={item.icon} size={14} variant="inline" />
+                        </span>
                         <span className="desktop-ui__menu-label">{item.label}</span>
                         <span className="desktop-ui__menu-shortcut">{item.shortcut}</span>
                         <span className="desktop-ui__menu-arrow">{isSubmenu ? ">" : ""}</span>

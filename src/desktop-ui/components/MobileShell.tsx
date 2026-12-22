@@ -1,23 +1,15 @@
 import { useEffect, useMemo, useState, type UIEvent } from "react"
-import {
-    FcCancel,
-    FcCheckmark,
-    FcDataSheet,
-    FcFile,
-    FcOpenedFolder,
-    FcInfo,
-    FcServices,
-    FcSettings,
-    FcViewDetails,
-} from "react-icons/fc"
-import { LuBatteryFull, LuMaximize2, LuMinimize2, LuSearch, LuSignalHigh, LuWifi, LuWifiOff, LuX } from "react-icons/lu"
+import { LuBatteryFull, LuSignalHigh, LuWifi, LuWifiOff } from "react-icons/lu"
 import { useDesktop } from "../DesktopContext"
-import { getDesktopItems } from "../desktopItems"
-import type { DesktopApp, DesktopFile, DesktopItem, DesktopWindow } from "../types"
+import { getDesktopItems, getDockItems } from "../desktopItems"
+import { paginateMobileLauncher } from "../mobileLauncher"
+import { hasWebsiteView } from "../view"
+import type { DesktopApp, DesktopDockEntry, DesktopFile, DesktopItem, DesktopWidget, DesktopWindow } from "../types"
 import { useFullscreen } from "../useFullscreen"
-
-const mobileLauncherPageSize = 20
-const mobileDockApps = ["data", "about", "settings"] as const
+import { useWallpaperStyle } from "../useWallpaperStyle"
+import { DesktopIconView } from "./DesktopIconView"
+import { DesktopWebsite } from "./DesktopWebsite"
+import { DesktopWidgetFrame } from "./DesktopWidgetFrame"
 
 function activeWindows(windows: DesktopWindow[]) {
     return windows.filter((window) => window.status !== "closing")
@@ -39,62 +31,6 @@ function sortMobileItems(items: MobileLauncherItem[]) {
     return [...items].sort((left, right) =>
         left.label.localeCompare(right.label, undefined, { numeric: true, sensitivity: "base" })
     )
-}
-
-function chunkItems<T>(items: T[], size: number): T[][] {
-    const chunks: T[][] = []
-    for (let index = 0; index < items.length; index += size) {
-        chunks.push(items.slice(index, index + size))
-    }
-    return chunks
-}
-
-function appToDesktopItem(app: DesktopApp): MobileLauncherItem {
-    return {
-        id: `app:${app.id}`,
-        appId: app.id,
-        label: app.name,
-        icon: app.icon,
-        kind: "app",
-    }
-}
-
-function fileToDesktopItem(file: DesktopFile): MobileLauncherItem {
-    return {
-        id: `file:${file.id}`,
-        fileId: file.id,
-        label: file.name,
-        icon: file.icon || (file.kind === "folder" ? <FcOpenedFolder size={30} /> : <FcFile size={30} />),
-        kind: "file",
-        fileKind: file.kind,
-    }
-}
-
-function getMobileDockItems(apps: DesktopApp[], files: DesktopFile[]): MobileLauncherItem[] {
-    const appMap = new Map(apps.map((app) => [app.id, app]))
-    const dataFolder = files.find((file) => file.kind === "folder" && file.name.toLowerCase() === "data")
-    const dockItems: MobileLauncherItem[] = []
-
-    for (const id of mobileDockApps) {
-        if (id === "data" && dataFolder) {
-            dockItems.push({
-                ...fileToDesktopItem(dataFolder),
-                label: "Data",
-                icon: dataFolder.icon || <FcDataSheet size={32} />,
-            })
-            continue
-        }
-
-        const app = appMap.get(id)
-        if (!app) continue
-
-        dockItems.push({
-            ...appToDesktopItem(app),
-            icon: app.icon || (id === "about" ? <FcInfo size={32} /> : <FcSettings size={32} />),
-        })
-    }
-
-    return dockItems
 }
 
 function isWindowDataRecord(data: unknown): data is Record<string, unknown> {
@@ -267,10 +203,14 @@ export function MobileShell() {
         restoreWindow,
         setActiveWindowsPanelOpen,
         settings,
+        setView,
+        view,
         wallpaper,
+        widgets,
         windows,
         workspaceRef,
     } = useDesktop()
+    const wallpaperStyle = useWallpaperStyle()
     const items = useMemo(() => getDesktopItems(apps, files), [apps, files])
     const openWindows = activeWindows(windows)
 
@@ -293,9 +233,12 @@ export function MobileShell() {
         if (item.kind === "file" && item.fileId) openFile(item.fileId)
     }
 
+    if (view === "website") return <DesktopWebsite />
+
     return (
         <div
             className={`desktop-ui desktop-ui--mobile desktop-ui--wallpaper-${wallpaper} fixed inset-0 flex flex-col overscroll-none [-webkit-tap-highlight-color:transparent] text-desk-text select-none`}
+            style={wallpaperStyle}
         >
             <main className="desktop-ui__mobile-workspace" ref={workspaceRef}>
                 {focusedWindow ? (
@@ -303,13 +246,16 @@ export function MobileShell() {
                 ) : (
                     <MobileLauncher
                         apps={apps}
+                        dockEntries={settings.mobileDock}
                         files={files}
                         focusedWindow={focusedWindow}
                         items={items}
                         openWindows={openWindows}
                         title={settings.title}
+                        widgets={widgets}
                         onOpenItem={openItem}
                         onOpenWindows={() => setActiveWindowsPanelOpen(true)}
+                        onViewWebsite={hasWebsiteView(settings) ? () => setView("website") : undefined}
                     />
                 )}
 
@@ -326,17 +272,22 @@ export function MobileShell() {
 
 interface MobileLauncherProps {
     apps: DesktopApp[]
+    dockEntries?: DesktopDockEntry[]
     focusedWindow?: DesktopWindow
     files: DesktopFile[]
     items: DesktopItem[]
     openWindows: DesktopWindow[]
     title: string
+    widgets: DesktopWidget[]
     onOpenItem: (item: DesktopItem) => void
     onOpenWindows: () => void
+    /** Switches to the website view; the button is shown only when set. */
+    onViewWebsite?: () => void
 }
 
 function MobileLauncher({
     apps,
+    dockEntries,
     focusedWindow,
     files,
     items,
@@ -344,10 +295,12 @@ function MobileLauncher({
     onOpenWindows,
     openWindows,
     title,
+    widgets,
+    onViewWebsite,
 }: MobileLauncherProps) {
     const [activePageIndex, setActivePageIndex] = useState(0)
     const [searchQuery, setSearchQuery] = useState("")
-    const dockItems = useMemo(() => getMobileDockItems(apps, files), [apps, files])
+    const dockItems = useMemo(() => getDockItems(dockEntries, apps, files), [apps, dockEntries, files])
     const dockItemIds = useMemo(() => new Set(dockItems.map((item) => item.id)), [dockItems])
     const launcherItems = useMemo(
         () => sortMobileItems(items.filter((item) => !dockItemIds.has(item.id)) as MobileLauncherItem[]),
@@ -358,7 +311,7 @@ function MobileLauncher({
         if (!trimmedSearch) return launcherItems
         return launcherItems.filter((item) => item.label.toLowerCase().includes(trimmedSearch))
     }, [launcherItems, trimmedSearch])
-    const pages = useMemo(() => chunkItems(launcherItems, mobileLauncherPageSize), [launcherItems])
+    const pages = useMemo(() => paginateMobileLauncher(launcherItems, widgets), [launcherItems, widgets])
     const isSearching = trimmedSearch.length > 0
 
     const handleCarouselScroll = (event: UIEvent<HTMLDivElement>) => {
@@ -379,22 +332,34 @@ function MobileLauncher({
         <section className="desktop-ui__mobile-launcher" aria-label={`${title} app launcher`}>
             <MobileStatusBar
                 rightSlot={
-                    openWindowCount > 0 ? (
-                        <button
-                            className="desktop-ui__mobile-status-button"
-                            type="button"
-                            aria-label={`Open active windows, ${openWindowCount} active`}
-                            onClick={onOpenWindows}
-                        >
-                            <FcViewDetails size={18} aria-hidden="true" />
-                            <strong aria-hidden="true">{openWindowCount}</strong>
-                        </button>
-                    ) : null
+                    <>
+                        {onViewWebsite && (
+                            <button
+                                className="desktop-ui__mobile-status-button"
+                                type="button"
+                                aria-label="View as website"
+                                onClick={onViewWebsite}
+                            >
+                                <DesktopIconView icon="globe" size={18} variant="inline" />
+                            </button>
+                        )}
+                        {openWindowCount > 0 && (
+                            <button
+                                className="desktop-ui__mobile-status-button"
+                                type="button"
+                                aria-label={`Open active windows, ${openWindowCount} active`}
+                                onClick={onOpenWindows}
+                            >
+                                <DesktopIconView icon="windows" size={18} variant="inline" />
+                                <strong aria-hidden="true">{openWindowCount}</strong>
+                            </button>
+                        )}
+                    </>
                 }
             />
 
-            <div className="desktop-ui__mobile-spotlight" role="search">
-                <LuSearch size={15} aria-hidden="true" />
+            <div className="desktop-ui__field desktop-ui__mobile-spotlight" role="search">
+                <DesktopIconView icon="search" size={15} variant="inline" />
                 <input
                     type="search"
                     inputMode="search"
@@ -411,7 +376,7 @@ function MobileLauncher({
                         aria-label="Clear search"
                         onClick={() => setSearchQuery("")}
                     >
-                        <LuX size={14} />
+                        <DesktopIconView icon="close" size={14} variant="inline" />
                     </button>
                 )}
             </div>
@@ -447,7 +412,10 @@ function MobileLauncher({
                             role="group"
                             aria-label={`Launcher page ${pageIndex + 1} of ${pages.length}`}
                         >
-                            {page.map((item) => (
+                            {page.widgets.map((widget) => (
+                                <DesktopWidgetFrame key={widget.id} widget={widget} />
+                            ))}
+                            {page.items.map((item) => (
                                 <MobileLauncherIcon
                                     badgeCount={countItemWindows(openWindows, item)}
                                     isActive={windowMatchesItem(focusedWindow, item)}
@@ -489,7 +457,7 @@ function MobileLauncher({
                                 onClick={() => onOpenItem(item)}
                             >
                                 <span className="desktop-ui__mobile-app-icon" aria-hidden="true">
-                                    {item.icon || <FcServices size={34} />}
+                                    <DesktopIconView icon={item.icon} fallback="app" size={56} variant="tile" />
                                     {badgeCount > 0 && (
                                         <span className="desktop-ui__mobile-app-badge" aria-hidden="true">
                                             {badgeCount}
@@ -522,7 +490,7 @@ function MobileLauncherIcon({ badgeCount, isActive, item, onOpenItem }: MobileLa
             onClick={() => onOpenItem(item)}
         >
             <span className="desktop-ui__mobile-app-icon" aria-hidden="true">
-                {item.icon || <FcServices size={34} />}
+                <DesktopIconView icon={item.icon} fallback="app" size={56} variant="tile" />
                 {badgeCount > 0 && (
                     <span className="desktop-ui__mobile-app-badge" aria-hidden="true">
                         {badgeCount}
@@ -559,7 +527,7 @@ function MobileWindowFrame({ window }: MobileWindowFrameProps) {
                             aria-label="Open active windows"
                             onClick={() => setActiveWindowsPanelOpen(true)}
                         >
-                            <FcViewDetails size={16} aria-hidden="true" />
+                            <DesktopIconView icon="windows" size={16} variant="inline" />
                         </button>
                         {isFullscreenSupported && (
                             <button
@@ -569,7 +537,11 @@ function MobileWindowFrame({ window }: MobileWindowFrameProps) {
                                 aria-pressed={isFullscreen}
                                 onClick={toggleFullscreen}
                             >
-                                {isFullscreen ? <LuMinimize2 size={14} /> : <LuMaximize2 size={14} />}
+                                <DesktopIconView
+                                    icon={isFullscreen ? "fullscreen-exit" : "fullscreen"}
+                                    size={14}
+                                    variant="inline"
+                                />
                             </button>
                         )}
                         <button
@@ -578,13 +550,13 @@ function MobileWindowFrame({ window }: MobileWindowFrameProps) {
                             aria-label={`Close ${window.title}`}
                             onClick={() => closeWindow(window.id)}
                         >
-                            <FcCancel size={16} aria-hidden="true" />
+                            <DesktopIconView icon="close" size={16} variant="inline" />
                         </button>
                     </div>
                 }
             />
             <div className="desktop-ui__mobile-window-title-bar" aria-hidden="true">
-                <span>{window.icon}</span>
+                <DesktopIconView icon={window.icon} fallback="app" size={16} variant="inline" />
                 <strong>{window.title}</strong>
             </div>
             <div className="desktop-ui__mobile-window-body">
@@ -631,7 +603,7 @@ function MobileTaskSwitcher({ windows, onCloseAll, onCloseWindow, onRestoreWindo
                         aria-label="Close active windows"
                         onClick={() => setActiveWindowsPanelOpen(false)}
                     >
-                        <FcCancel size={18} />
+                        <DesktopIconView icon="close" size={18} variant="inline" />
                     </button>
                 </header>
                 <div className="desktop-ui__mobile-window-list">
@@ -652,12 +624,16 @@ function MobileTaskSwitcher({ windows, onCloseAll, onCloseWindow, onRestoreWindo
                                     setActiveWindowsPanelOpen(false)
                                 }}
                             >
-                                <span aria-hidden="true">{window.icon}</span>
+                                <span aria-hidden="true">
+                                    <DesktopIconView icon={window.icon} fallback="app" size={18} variant="inline" />
+                                </span>
                                 <span>
                                     <strong>{window.title}</strong>
                                     <small>{getWindowStatusLabel(window)}</small>
                                 </span>
-                                {focusedWindow?.id === window.id && <FcCheckmark size={16} aria-hidden="true" />}
+                                {focusedWindow?.id === window.id && (
+                                    <DesktopIconView icon="check" size={16} variant="inline" />
+                                )}
                             </button>
                             <button
                                 className="desktop-ui__mobile-window-close"
@@ -665,7 +641,7 @@ function MobileTaskSwitcher({ windows, onCloseAll, onCloseWindow, onRestoreWindo
                                 aria-label={`Close ${window.title}`}
                                 onClick={() => onCloseWindow(window.id)}
                             >
-                                <FcCancel size={16} />
+                                <DesktopIconView icon="close" size={16} variant="inline" />
                             </button>
                         </div>
                     ))}

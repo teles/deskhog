@@ -1,0 +1,205 @@
+/* ─── Theme: Bevel (1995) ───────────────────────────────────────────────────── */
+/* Sixteen-color feel: warm gray surfaces, raised and sunken bevels, brick-red title bars, plum desktop. */
+:root[data-desktop-theme="bevel"] {
+    color-scheme: light;
+
+    /* Bevel building blocks: outer edge as border colors (top right bottom left), inner edge as inset shadows */
+    --desktop-bevel-light: #ffffff;
+    --desktop-bevel-face: #d6d0c4;
+    --desktop-bevel-highlight: #ece8df;
+    --desktop-bevel-shade: #8a8478;
+    --desktop-bevel-dark: #1f1c18;
+    --desktop-bevel-raised-border: var(--desktop-bevel-highlight) var(--desktop-bevel-dark) var(--desktop-bevel-dark)
+        var(--desktop-bevel-highlight);
+    --desktop-bevel-raised-shadow:
+        inset 1px 1px 0 var(--desktop-bevel-light), inset -1px -1px 0 var(--desktop-bevel-shade);
+    --desktop-bevel-pressed-border: var(--desktop-bevel-dark) var(--desktop-bevel-light) var(--desktop-bevel-light)
+        var(--desktop-bevel-dark);
+    --desktop-bevel-pressed-shadow: inset 1px 1px 0 var(--desktop-bevel-shade);
+    --desktop-bevel-sunken-border: var(--desktop-bevel-shade) var(--desktop-bevel-light) var(--desktop-bevel-light)
+        var(--desktop-bevel-shade);
+    --desktop-bevel-sunken-shadow:
+        inset 1px 1px 0 var(--desktop-bevel-dark), inset -1px -1px 0 var(--desktop-bevel-highlight);
+    --desktop-bevel-field-bg: #ffffff;
+
+    --desktop-font: Tahoma, Verdana, "DejaVu Sans", "IBM Plex Sans Variable", sans-serif;
+    --desktop-font-mono: "Lucida Console", Monaco, ui-monospace, monospace;
+    --desktop-font-display: var(--desktop-font);
+    --desktop-font-size: 12px;
+
+    --desktop-bg: #4a2545;
+    --desktop-bg-strong: #d6d0c4;
+    --desktop-bg-soft: #e2ddd2;
+    --desktop-panel: #d6d0c4;
+    --desktop-panel-strong: #f3f0ea;
+    --desktop-line: #1f1c18;
+    --desktop-border: #b3ad9f;
+    --desktop-border-strong: #5c574e;
+    --desktop-text: #1f1c18;
+    --desktop-muted: #5c574e;
+    --desktop-accent: #8a6400;
+    --desktop-accent-soft: rgba(212, 160, 23, 0.24);
+    --desktop-accent-text: #ffffff;
+    --desktop-danger: #a8241c;
+    --desktop-danger-text: #ffffff;
+    --desktop-brand: var(--desktop-bevel-face);
+    --desktop-brand-text: #1f1c18;
+
+    --desktop-border-width: 1px;
+    --desktop-radius: 0;
+    --desktop-radius-control: 0;
+    --desktop-radius-menu: 0;
+    --desktop-radius-pill: 0;
+
+    --desktop-shadow-color: #1f1c18;
+    --desktop-shadow: var(--desktop-bevel-raised-shadow);
+    --desktop-shadow-inactive: var(--desktop-bevel-raised-shadow);
+    --desktop-shadow-menu: var(--desktop-bevel-raised-shadow);
+    --desktop-shadow-control: var(--desktop-bevel-raised-shadow);
+    --desktop-overlay: rgba(31, 28, 24, 0.45);
+
+    --desktop-selection-bg: #a63a2b;
+    --desktop-selection-text: #ffffff;
+    --desktop-focus-ring: #1f1c18;
+
+    --desktop-taskbar-bg: var(--desktop-bevel-face);
+    --desktop-taskbar-border: var(--desktop-bevel-dark);
+    --desktop-taskbar-height: 30px;
+    --desktop-taskbar-shadow: inset 0 1px 0 var(--desktop-bevel-light), inset 0 -1px 0 var(--desktop-bevel-shade);
+    --desktop-brand-border: var(--desktop-bevel-raised-border);
+    --desktop-brand-shadow: var(--desktop-bevel-raised-shadow);
+    --desktop-brand-mark-bg: #a63a2b;
+    --desktop-brand-mark-shadow: inset 0 0 0 1px #1f1c18, inset 3px 3px 0 #d4a017;
+    --desktop-brand-mark-radius: 0;
+
+    --desktop-button-bg: var(--desktop-bevel-face);
+    --desktop-button-bg-hover: var(--desktop-bevel-face);
+    --desktop-button-border: var(--desktop-bevel-raised-border);
+    --desktop-button-shadow: var(--desktop-bevel-raised-shadow);
+    --desktop-button-border-pressed: var(--desktop-bevel-pressed-border);
+    --desktop-button-shadow-pressed: var(--desktop-bevel-pressed-shadow);
+    --desktop-button-pressed-offset: 0 0;
+    --desktop-button-primary-bg: #a63a2b;
+    --desktop-button-primary-text: #ffffff;
+
+    --desktop-window-bg: var(--desktop-bevel-face);
+    --desktop-window-border: var(--desktop-bevel-raised-border);
+    --desktop-window-body-bg: var(--desktop-panel-strong);
+    --desktop-window-padding: 3px;
+    --desktop-menu-border: var(--desktop-bevel-raised-border);
+    --desktop-titlebar-bg: #a63a2b;
+    --desktop-titlebar-text: #ffffff;
+    --desktop-titlebar-bg-inactive: #736c62;
+    --desktop-titlebar-text-inactive: #f4f1ea;
+    --desktop-titlebar-border: transparent;
+    --desktop-titlebar-height: 24px;
+    --desktop-title-size: 12px;
+    --desktop-title-weight: 700;
+
+    --desktop-control-size: 18px;
+    --desktop-control-radius: 0;
+    --desktop-control-bg: var(--desktop-bevel-face);
+    --desktop-control-text: #1f1c18;
+    --desktop-control-border: var(--desktop-bevel-raised-border);
+    --desktop-control-shadow: var(--desktop-bevel-raised-shadow);
+    --desktop-control-border-pressed: var(--desktop-bevel-pressed-border);
+    --desktop-control-shadow-pressed: var(--desktop-bevel-pressed-shadow);
+    --desktop-control-close-bg: var(--desktop-bevel-face);
+    --desktop-control-close-text: #1f1c18;
+
+    --desktop-icon-ink: #1f1c18;
+    --desktop-icon-stroke: 2.25;
+    --desktop-icon-pixel-tint: 78%;
+    --desktop-icon-tile-radius: 0;
+    --desktop-icon-tile-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.45), inset -2px -2px 0 rgba(31, 28, 24, 0.28);
+    --desktop-icon-label-bg: transparent;
+    --desktop-icon-label-text: #ffffff;
+    --desktop-icon-label-bg-selected: #a63a2b;
+    --desktop-icon-label-text-selected: #ffffff;
+    --desktop-icon-label-radius: 0;
+
+    --desktop-dock-bg: var(--desktop-bevel-face);
+    --desktop-dock-border: var(--desktop-bevel-light);
+    --desktop-dock-shadow: inset 0 1px 0 var(--desktop-bevel-highlight);
+    --desktop-dock-radius: 0;
+
+    --desktop-mobile-label-shadow: 0 1px 0 rgba(31, 28, 24, 0.9);
+    --desktop-mobile-dock-radius: 0;
+    --desktop-mobile-icon-bg: var(--desktop-bevel-face);
+    --desktop-mobile-icon-border: var(--desktop-bevel-dark);
+    --desktop-mobile-icon-shadow: var(--desktop-bevel-raised-shadow);
+    --desktop-mobile-icon-shadow-active: var(--desktop-bevel-pressed-shadow);
+    --desktop-mobile-badge-shadow: 0 0 0 1px #1f1c18;
+    --desktop-mobile-spotlight-shadow: var(--desktop-bevel-sunken-shadow);
+    --desktop-mobile-dock-shadow: var(--desktop-bevel-raised-shadow);
+    --desktop-mobile-sheet-shadow: var(--desktop-bevel-raised-shadow);
+}
+
+/* Fields and the clock tray are sunken. */
+:root[data-desktop-theme="bevel"] .desktop-ui__field {
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--desktop-bevel-sunken-border);
+    border-radius: 0;
+    background: var(--desktop-bevel-field-bg);
+    box-shadow: var(--desktop-bevel-sunken-shadow);
+}
+
+:root[data-desktop-theme="bevel"] .desktop-ui__clock {
+    min-height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--desktop-bevel-sunken-border);
+    font-family: var(--desktop-font);
+    font-weight: 400;
+}
+
+/* Dock items are taskbar buttons: raised at rest, pressed when their app is focused. */
+:root[data-desktop-theme="bevel"] .desktop-ui__dock-item {
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--desktop-bevel-raised-border);
+    border-radius: 0;
+    background: var(--desktop-bevel-face);
+    box-shadow: var(--desktop-bevel-raised-shadow);
+}
+
+:root[data-desktop-theme="bevel"] .desktop-ui__dock-item.is-active,
+:root[data-desktop-theme="bevel"] .desktop-ui__dock-item:active {
+    border-color: var(--desktop-bevel-pressed-border);
+    background: var(--desktop-bevel-highlight);
+    box-shadow: var(--desktop-bevel-pressed-shadow);
+}
+
+:root[data-desktop-theme="bevel"] .desktop-ui__dock-dot {
+    display: none;
+}
+
+/* Menu triggers stay flat; the open one reads as pressed. */
+:root[data-desktop-theme="bevel"] .desktop-ui__menu-trigger:hover,
+:root[data-desktop-theme="bevel"] .desktop-ui__menu-trigger.is-active,
+:root[data-desktop-theme="bevel"] .desktop-ui__menu-root:focus-within > .desktop-ui__menu-trigger {
+    border-color: var(--desktop-bevel-pressed-border);
+    background: transparent;
+    color: var(--desktop-text);
+}
+
+:root[data-desktop-theme="bevel"] .desktop-ui__window-controls {
+    gap: 2px;
+}
+
+:root[data-desktop-theme="bevel"] .desktop-ui__window-controls .desktop-ui__icon--inline > svg,
+:root[data-desktop-theme="bevel"] .desktop-ui__window-menu .desktop-ui__icon--inline > svg {
+    width: 11px;
+    height: 11px;
+    stroke-width: 3;
+}
+
+:root[data-desktop-theme="bevel"] .desktop-ui__desktop-icon.is-selected .desktop-ui__desktop-icon-label {
+    outline: 1px dotted var(--desktop-icon-label-text-selected);
+    outline-offset: -1px;
+}

@@ -1,7 +1,7 @@
-import type { ReactNode } from "react"
-import type { DesktopApp, DesktopFileInput, DesktopFileKind } from "./types"
+import type { DesktopApp, DesktopFileInput, DesktopFileKind, DesktopIcon, DesktopWidget } from "./types"
 
-export type DesktopIconInput = ReactNode | string
+/** @deprecated Use `DesktopIcon`. */
+export type DesktopIconInput = DesktopIcon
 
 export interface DesktopAppDefinition<TData = unknown> extends Omit<DesktopApp<TData>, "icon"> {
     icon?: DesktopIconInput
@@ -12,6 +12,10 @@ export interface DesktopFileDefinition extends Omit<DesktopFileInput, "children"
     icon?: DesktopIconInput
     children?: DesktopFileDefinition[]
     folder?: string | string[]
+    order?: number
+}
+
+export interface DesktopWidgetDefinition extends DesktopWidget {
     order?: number
 }
 
@@ -26,6 +30,10 @@ export function defineDesktopApp<TData>(app: DesktopAppDefinition<TData>): Deskt
 
 export function defineDesktopFile(file: DesktopFileDefinition): DesktopFileDefinition {
     return file
+}
+
+export function defineDesktopWidget(widget: DesktopWidgetDefinition): DesktopWidgetDefinition {
+    return widget
 }
 
 export interface ParsedFrontmatter {

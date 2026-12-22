@@ -15,7 +15,13 @@ auth, analytics, or serverless concerns.
 - Dock for pinned apps and open windows
 - Built-in file explorer and file viewer apps
 - Support for text, markdown, image, PDF, audio, video, URL/iframe, folders, and custom component files
-- Theme toggle and a neutral OS-style shell
+- Selectable themes, each an era of desktop design: Retro (default, light and dark), 1-bit (1984), Bevel (1995), Aero (2007), and Flat (2013, light and dark), plus a hidden green-phosphor Terminal theme
+- Theme and wallpaper pickers, and shareable theme links such as `?theme=1995`
+- A contrast test that checks every theme and color scheme against WCAG AA
+- Widgets: pinned panels in a column on the desktop and at the top of the mobile launcher (clock, focus timer, featured projects, and docs in the demo)
+- "View as website": the same content as a regular scrolling page in the active theme, for visitors who prefer one
+- Icons as glyph names drawn in each theme's treatment, with per-item colors
+- Wallpapers registered as data and remembered per theme
 - Responsive desktop/mobile shell presentations over the same provider state, including a paged mobile launcher and pinned app dock
 
 ## Commands
@@ -48,7 +54,9 @@ export function App() {
 }
 ```
 
-See `src/desktop-content/registry.tsx` and `src/desktop-content/items` for a complete registry example.
+See `src/desktop-content/registry.tsx` and `src/desktop-content/items` for a complete registry example,
+and `src/desktop-content/settings.tsx` for the site configuration. The library docs live in
+`src/desktop-ui/README.md`; the theme system is specified in `docs/theme-contract.md`.
 
 ## Project structure
 
@@ -56,9 +64,10 @@ See `src/desktop-content/registry.tsx` and `src/desktop-content/items` for a com
 src/
   desktop-ui/          Reusable library
     apps/              Built-in apps: file explorer and file viewer
-    components/        Shell, taskbar, dock, desktop icons, window frame
-  desktop-content/     Markdown/TSX desktop entries and content registry
-  App.tsx              Demo composition
+    components/        Shell, taskbar, dock, desktop icons, window frame, icon view
+    themes/            Built-in theme definitions, stylesheets, and wallpapers
+  desktop-content/     Demo data: Markdown/TSX desktop entries, content registry, site settings
+  App.tsx              Demo composition: wires the content into the provider
 ```
 
 ## Keyboard shortcuts
