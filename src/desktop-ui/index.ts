@@ -5,6 +5,7 @@ export { MobileShell } from "./components/MobileShell"
 export { DesktopIconView } from "./components/DesktopIconView"
 export { DesktopThemePicker } from "./components/DesktopThemePicker"
 export { DesktopWallpaperPicker } from "./components/DesktopWallpaperPicker"
+export { DesktopWebsite, resolveWebsiteSections } from "./components/DesktopWebsite"
 export { DesktopWidgetFrame } from "./components/DesktopWidgetFrame"
 export { DesktopWidgets } from "./components/DesktopWidgets"
 export { ResponsiveDesktopShell } from "./components/ResponsiveDesktopShell"
@@ -62,6 +63,7 @@ export { createWindowId } from "./utils"
 export { useFullscreen } from "./useFullscreen"
 export { useMediaQuery } from "./useMediaQuery"
 export { useWallpaperStyle } from "./useWallpaperStyle"
+export { hasWebsiteView } from "./view"
 export type { ResponsiveDesktopShellProps } from "./components/ResponsiveDesktopShell"
 export type { DesktopIconViewProps } from "./components/DesktopIconView"
 export type { DesktopThemePickerProps } from "./components/DesktopThemePicker"
@@ -105,6 +107,9 @@ export type {
     DesktopSize,
     DesktopThemeDefinition,
     DesktopThemeLayout,
+    DesktopView,
+    DesktopWebsiteSection,
+    DesktopWebsiteSettings,
     DesktopWidget,
     DesktopWidgetAction,
     DesktopWidgetProps,

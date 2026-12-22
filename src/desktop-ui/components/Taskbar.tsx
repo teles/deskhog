@@ -5,6 +5,7 @@ import { useDesktop } from "../DesktopContext"
 import type { DesktopMenu, DesktopMenuItem } from "../menuTypes"
 import type { DesktopFile } from "../types"
 import { useFullscreen } from "../useFullscreen"
+import { hasWebsiteView } from "../view"
 
 function Clock() {
     const time = new Intl.DateTimeFormat(undefined, {
@@ -30,6 +31,7 @@ export function Taskbar() {
         settings,
         setActiveWindowsPanelOpen,
         setColorScheme,
+        setView,
         snapWindow,
         colorScheme,
         colorSchemes,
@@ -38,6 +40,7 @@ export function Taskbar() {
         windows,
     } = desktop
     const { isFullscreen, isFullscreenSupported, toggleFullscreen } = useFullscreen()
+    const websiteAvailable = hasWebsiteView(settings)
 
     const visibleApps = apps.filter((app) => app.showInTaskbar !== false)
     const activeWindows = windows.filter((window) => window.status !== "closing")
@@ -65,6 +68,9 @@ export function Taskbar() {
                 },
                 { type: "separator" },
                 ...getAppearanceMenuItems(desktop),
+                ...(websiteAvailable
+                    ? [{ label: "View as website", icon: "globe", onSelect: () => setView("website") }]
+                    : []),
                 {
                     label: wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on",
                     icon: wifiEnabled ? "wifi" : "wifi-off",
@@ -149,6 +155,17 @@ export function Taskbar() {
             </div>
 
             <div className="desktop-ui__taskbar-right flex items-center gap-1.5 min-w-0">
+                {websiteAvailable && (
+                    <button
+                        className="desktop-ui__button desktop-ui__website-toggle"
+                        type="button"
+                        title="View as website"
+                        onClick={() => setView("website")}
+                    >
+                        <DesktopIconView icon="globe" size={15} variant="inline" />
+                        Website
+                    </button>
+                )}
                 {colorSchemes.length > 1 && (
                     <button
                         className="desktop-ui__icon-button"

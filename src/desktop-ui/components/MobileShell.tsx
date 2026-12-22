@@ -3,10 +3,12 @@ import { LuBatteryFull, LuSignalHigh, LuWifi, LuWifiOff } from "react-icons/lu"
 import { useDesktop } from "../DesktopContext"
 import { getDesktopItems, getDockItems } from "../desktopItems"
 import { paginateMobileLauncher } from "../mobileLauncher"
+import { hasWebsiteView } from "../view"
 import type { DesktopApp, DesktopDockEntry, DesktopFile, DesktopItem, DesktopWidget, DesktopWindow } from "../types"
 import { useFullscreen } from "../useFullscreen"
 import { useWallpaperStyle } from "../useWallpaperStyle"
 import { DesktopIconView } from "./DesktopIconView"
+import { DesktopWebsite } from "./DesktopWebsite"
 import { DesktopWidgetFrame } from "./DesktopWidgetFrame"
 
 function activeWindows(windows: DesktopWindow[]) {
@@ -201,6 +203,8 @@ export function MobileShell() {
         restoreWindow,
         setActiveWindowsPanelOpen,
         settings,
+        setView,
+        view,
         wallpaper,
         widgets,
         windows,
@@ -229,6 +233,8 @@ export function MobileShell() {
         if (item.kind === "file" && item.fileId) openFile(item.fileId)
     }
 
+    if (view === "website") return <DesktopWebsite />
+
     return (
         <div
             className={`desktop-ui desktop-ui--mobile desktop-ui--wallpaper-${wallpaper} fixed inset-0 flex flex-col overscroll-none [-webkit-tap-highlight-color:transparent] text-desk-text select-none`}
@@ -249,6 +255,7 @@ export function MobileShell() {
                         widgets={widgets}
                         onOpenItem={openItem}
                         onOpenWindows={() => setActiveWindowsPanelOpen(true)}
+                        onViewWebsite={hasWebsiteView(settings) ? () => setView("website") : undefined}
                     />
                 )}
 
@@ -274,6 +281,8 @@ interface MobileLauncherProps {
     widgets: DesktopWidget[]
     onOpenItem: (item: DesktopItem) => void
     onOpenWindows: () => void
+    /** Switches to the website view; the button is shown only when set. */
+    onViewWebsite?: () => void
 }
 
 function MobileLauncher({
@@ -287,6 +296,7 @@ function MobileLauncher({
     openWindows,
     title,
     widgets,
+    onViewWebsite,
 }: MobileLauncherProps) {
     const [activePageIndex, setActivePageIndex] = useState(0)
     const [searchQuery, setSearchQuery] = useState("")
@@ -322,17 +332,29 @@ function MobileLauncher({
         <section className="desktop-ui__mobile-launcher" aria-label={`${title} app launcher`}>
             <MobileStatusBar
                 rightSlot={
-                    openWindowCount > 0 ? (
-                        <button
-                            className="desktop-ui__mobile-status-button"
-                            type="button"
-                            aria-label={`Open active windows, ${openWindowCount} active`}
-                            onClick={onOpenWindows}
-                        >
-                            <DesktopIconView icon="windows" size={18} variant="inline" />
-                            <strong aria-hidden="true">{openWindowCount}</strong>
-                        </button>
-                    ) : null
+                    <>
+                        {onViewWebsite && (
+                            <button
+                                className="desktop-ui__mobile-status-button"
+                                type="button"
+                                aria-label="View as website"
+                                onClick={onViewWebsite}
+                            >
+                                <DesktopIconView icon="globe" size={18} variant="inline" />
+                            </button>
+                        )}
+                        {openWindowCount > 0 && (
+                            <button
+                                className="desktop-ui__mobile-status-button"
+                                type="button"
+                                aria-label={`Open active windows, ${openWindowCount} active`}
+                                onClick={onOpenWindows}
+                            >
+                                <DesktopIconView icon="windows" size={18} variant="inline" />
+                                <strong aria-hidden="true">{openWindowCount}</strong>
+                            </button>
+                        )}
+                    </>
                 }
             />
 

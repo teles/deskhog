@@ -18,6 +18,7 @@ auth, analytics, or serverless concerns.
 - Selectable themes, each an era of desktop design: Retro (default, light and dark), 1-bit (1984), Bevel (1995), Aero (2007), and Flat (2013, light and dark), plus a hidden green-phosphor Terminal theme
 - Theme and wallpaper pickers, and shareable theme links such as `?theme=1995`
 - Widgets: pinned panels in a column on the desktop and at the top of the mobile launcher (clock, focus timer, featured projects, and docs in the demo)
+- "View as website": the same content as a regular scrolling page in the active theme, for visitors who prefer one
 - Icons as glyph names drawn in each theme's treatment, with per-item colors
 - Wallpapers registered as data and remembered per theme
 - Responsive desktop/mobile shell presentations over the same provider state, including a paged mobile launcher and pinned app dock

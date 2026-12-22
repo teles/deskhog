@@ -1,5 +1,6 @@
 import { ActiveWindowsPanel } from "./ActiveWindowsPanel"
 import { DesktopSurface } from "./DesktopSurface"
+import { DesktopWebsite } from "./DesktopWebsite"
 import { DesktopWidgets } from "./DesktopWidgets"
 import { Dock } from "./Dock"
 import { Taskbar } from "./Taskbar"
@@ -8,8 +9,10 @@ import { useDesktop } from "../DesktopContext"
 import { useWallpaperStyle } from "../useWallpaperStyle"
 
 export function DesktopShell() {
-    const { wallpaper, windows, workspaceRef } = useDesktop()
+    const { view, wallpaper, windows, workspaceRef } = useDesktop()
     const wallpaperStyle = useWallpaperStyle()
+
+    if (view === "website") return <DesktopWebsite />
 
     return (
         <div

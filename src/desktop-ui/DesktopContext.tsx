@@ -5,6 +5,7 @@ import type {
     DesktopContextMenus,
     DesktopThemeDefinition,
     DesktopThemeLayout,
+    DesktopView,
     DesktopFile,
     DesktopFileViewerDefinition,
     DesktopFileViewerMap,
@@ -42,6 +43,9 @@ export interface DesktopContextValue {
     wallpapers: DesktopWallpaperDefinition[]
     /** The wallpapers a theme offers: its own list, or the provider's when it has none. */
     getThemeWallpapers: (themeId: string) => DesktopWallpaperDefinition[]
+    /** The desktop or the website view. Stays `"desktop"` unless `settings.website` is set. */
+    view: DesktopView
+    setView: (view: DesktopView) => void
     wifiEnabled: boolean
     /** Selects a theme by id. `"light"` and `"dark"` set the color scheme instead, for compatibility. */
     setTheme: (themeId: string) => void

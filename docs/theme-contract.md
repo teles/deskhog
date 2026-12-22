@@ -164,6 +164,8 @@ private helper tokens in its own block, such as `--desktop-bevel-*`. Groups:
 | `--desktop-widget-cell`, `-gap`, `-zone-bottom`                                          | Widget grid: cell size, gap, dock clearance         |
 | `--desktop-widget-bg`, `-border`, `-radius`, `-padding`, `-shadow`                       | Widget frame; defaults to the window's              |
 | `--desktop-widget-titlebar-bg`, `-text`, `-pattern`, `-border`, `-height`                | Widget title bar; defaults to the inactive window's |
+| `--desktop-website-width`, `-hero-height`, `-bg`                                         | Website view: content width, top height, page color |
+| `--desktop-website-section-bg`, `-border`, `-shadow`                                     | Website sections; default to the inactive window's  |
 
 ### Icons and mobile
 
@@ -186,20 +188,21 @@ private helper tokens in its own block, such as `--desktop-bevel-*`. Groups:
 Theme stylesheets may target only these stable class names and data attributes. Anything else is internal
 and may change without notice.
 
-| Slot               | Selector                                                                                                                                      |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shell root         | `.desktop-ui`, `.desktop-ui--mobile`, `.desktop-ui--wallpaper-<id>`                                                                           |
-| Menu bar (top)     | `.desktop-ui__taskbar`, `.desktop-ui__brand`, `.desktop-ui__menu-trigger`, `.desktop-ui__menu-items`, `.desktop-ui__menu-item`                |
-| Window             | `.desktop-ui__window`, `.is-maximized`, `.is-focused`, `.desktop-ui__window-body`                                                             |
-| Title bar          | `.desktop-ui__window-titlebar`, `.desktop-ui__window-title`, `.desktop-ui__window-menu`                                                       |
-| Window controls    | `.desktop-ui__window-controls`, `[data-control="snap-left" \| "snap-right" \| "minimize" \| "maximize" \| "restore" \| "close"]`              |
-| Desktop icon       | `.desktop-ui__desktop-icon`, `.desktop-ui__desktop-icon-glyph`, `.desktop-ui__desktop-icon-label`, `.is-selected`                             |
-| Icons              | `.desktop-ui__icon`, `.desktop-ui__icon--tile`, `.desktop-ui__icon--inline`, `[data-glyph]`                                                   |
-| Dock               | `.desktop-ui__dock`, `.desktop-ui__dock-item`, `.is-open`, `.is-active`                                                                       |
-| Buttons and fields | `.desktop-ui__button`, `.desktop-ui__icon-button`, `.desktop-ui__field`                                                                       |
-| Pickers            | `.desktop-ui__option-grid`, `.desktop-ui__option`, `[aria-checked]`, `.desktop-ui__option-preview`, `-eyebrow`, `-label`, `-description`      |
-| Mobile             | `.desktop-ui__mobile-launcher`, `.desktop-ui__mobile-dock`, `.desktop-ui__mobile-window`                                                      |
-| Widgets            | `.desktop-ui__widgets`, `.desktop-ui__widget`, `--small`, `--medium`, `--large`, `.desktop-ui__widget-titlebar`, `-title`, `-action`, `-body` |
+| Slot               | Selector                                                                                                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell root         | `.desktop-ui`, `.desktop-ui--mobile`, `.desktop-ui--wallpaper-<id>`                                                                                                         |
+| Menu bar (top)     | `.desktop-ui__taskbar`, `.desktop-ui__brand`, `.desktop-ui__menu-trigger`, `.desktop-ui__menu-items`, `.desktop-ui__menu-item`                                              |
+| Window             | `.desktop-ui__window`, `.is-maximized`, `.is-focused`, `.desktop-ui__window-body`                                                                                           |
+| Title bar          | `.desktop-ui__window-titlebar`, `.desktop-ui__window-title`, `.desktop-ui__window-menu`                                                                                     |
+| Window controls    | `.desktop-ui__window-controls`, `[data-control="snap-left" \| "snap-right" \| "minimize" \| "maximize" \| "restore" \| "close"]`                                            |
+| Desktop icon       | `.desktop-ui__desktop-icon`, `.desktop-ui__desktop-icon-glyph`, `.desktop-ui__desktop-icon-label`, `.is-selected`                                                           |
+| Icons              | `.desktop-ui__icon`, `.desktop-ui__icon--tile`, `.desktop-ui__icon--inline`, `[data-glyph]`                                                                                 |
+| Dock               | `.desktop-ui__dock`, `.desktop-ui__dock-item`, `.is-open`, `.is-active`                                                                                                     |
+| Buttons and fields | `.desktop-ui__button`, `.desktop-ui__icon-button`, `.desktop-ui__field`                                                                                                     |
+| Pickers            | `.desktop-ui__option-grid`, `.desktop-ui__option`, `[aria-checked]`, `.desktop-ui__option-preview`, `-eyebrow`, `-label`, `-description`                                    |
+| Mobile             | `.desktop-ui__mobile-launcher`, `.desktop-ui__mobile-dock`, `.desktop-ui__mobile-window`                                                                                    |
+| Widgets            | `.desktop-ui__widgets`, `.desktop-ui__widget`, `--small`, `--medium`, `--large`, `.desktop-ui__widget-titlebar`, `-title`, `-action`, `-body`                               |
+| Website view       | `.desktop-ui--website`, `.desktop-ui__website-header`, `-nav`, `-toggle`, `-hero`, `-hero-card`, `-main`, `-section`, `-section-title`, `-section-body`, `-link`, `-footer` |
 
 Window controls render a glyph that theme CSS may hide; 1-bit shows it only on hover, and Terminal replaces
 it with bracketed text such as `[x]`. Controls keep their accessible names in every theme, and no theme

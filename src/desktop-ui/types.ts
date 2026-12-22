@@ -281,6 +281,25 @@ export interface DesktopContextMenus {
  */
 export type DesktopDockEntry = string | { id: string; label?: string; icon?: DesktopIcon }
 
+/** How the content is presented: as a desktop with windows, or as a plain scrolling website. */
+export type DesktopView = "desktop" | "website"
+
+/** A website section: an item id such as `"app:about"` or `"file:links"`, or an object that also sets its title. */
+export type DesktopWebsiteSection = string | { id: string; title?: string }
+
+/**
+ * The website view: the same content as a regular page, for visitors who prefer one. Apps render their
+ * component, files render as in the file viewer, links become links, and folders list their contents.
+ */
+export interface DesktopWebsiteSettings {
+    /** Sections in page order, each also listed in the header navigation. */
+    sections: DesktopWebsiteSection[]
+    /** A line under the site title at the top of the page. */
+    tagline?: string
+    /** Footer text. Defaults to the site title. */
+    footer?: string
+}
+
 export interface DesktopSettings {
     title?: string
     storageKey?: string
@@ -299,6 +318,11 @@ export interface DesktopSettings {
      * from the address bar; the theme is saved like any other choice. Defaults to `false`.
      */
     allowThemeFromUrl?: boolean
+    /**
+     * Offer a website view of the content, with a "View as website" toggle in the menu bar, the Desktop menu,
+     * and the mobile status bar. Off when not set.
+     */
+    website?: DesktopWebsiteSettings
     openOnSingleClick?: boolean
     persistence?: boolean | DesktopPersistenceSettings
     /**
@@ -309,13 +333,17 @@ export interface DesktopSettings {
 }
 
 /** Settings after defaults are applied, as exposed by `useDesktop().settings`. */
-export type ResolvedDesktopSettings = Required<Omit<DesktopSettings, "mobileDock" | "initialTheme" | "wallpaper">> &
-    Pick<DesktopSettings, "mobileDock" | "initialTheme" | "wallpaper">
+type OptionalDesktopSettings = "mobileDock" | "initialTheme" | "wallpaper" | "website"
+
+export type ResolvedDesktopSettings = Required<Omit<DesktopSettings, OptionalDesktopSettings>> &
+    Pick<DesktopSettings, OptionalDesktopSettings>
 
 export interface DesktopPersistenceSettings {
     theme?: boolean
     colorScheme?: boolean
     wallpaper?: boolean
+    /** The desktop or website view. */
+    view?: boolean
     windows?: boolean
 }
 

@@ -427,23 +427,57 @@ Image credits:
 | `fjord-lake`    | [Lake surrounded by snow covered mountains](https://unsplash.com/photos/a-lake-surrounded-by-trees-and-snow-covered-mountains-yZQEqTehwnU) | Daniel Stiel | [Unsplash License](https://unsplash.com/license) |
 | `mono-mountain` | [Grayscale mountain range](https://unsplash.com/photos/grayscale-photo-of-mountain-range-huo3vkkp7z0)                                      | Walling      | [Unsplash License](https://unsplash.com/license) |
 
+### Website view
+
+Some visitors would rather read a regular page. Set `settings.website` and the
+shells offer a "View as website" toggle in the menu bar, the Desktop menu, and
+the mobile status bar:
+
+```tsx
+<DesktopProvider
+    settings={{
+        website: {
+            tagline: "Side projects and experiments.",
+            sections: ["app:about", { id: "file:readme", title: "Docs" }, "file:links"],
+            footer: "© 2026 Example",
+        },
+    }}
+/>
+```
+
+Sections use the dock's `app:<appId>` and `file:<fileId>` ids, in page order;
+each one is also a link in the header. An app section renders the app's
+component, a file renders as in the file viewer, a link file becomes a link,
+and a folder lists its links and files. The page uses the active theme: the
+header looks like the menu bar, the top shows the wallpaper, and the sections
+look like windows. Opening a window from a section (an app button that calls
+`openApp`, for example) switches back to the desktop to show it.
+
+`view` and `setView` on `useDesktop()` read and change the view; the choice is
+saved with the other preferences. Without `settings.website` the view stays on
+the desktop. `DesktopShell` and `MobileShell` render `DesktopWebsite` while the
+view is `"website"`; a custom shell can do the same. `--desktop-website-*`
+tokens set the page width, the height of the top, and the section frames, and
+`desktop-ui__website*` slots let a theme restyle the page.
+
 ### Persistence
 
 Set `settings.persistence` to persist shell state under `settings.storageKey`.
-By default, theme, color scheme, wallpaper, and window layout persistence are
-enabled:
+By default, theme, color scheme, wallpaper, view, and window layout persistence
+are enabled:
 
 ```tsx
 <DesktopProvider
     settings={{
         storageKey: "my-desktop",
-        persistence: { theme: true, colorScheme: true, wallpaper: true, windows: true },
+        persistence: { theme: true, colorScheme: true, wallpaper: true, view: true, windows: true },
     }}
 />
 ```
 
 Keys are `${storageKey}:theme`, `${storageKey}:color-scheme`,
-`${storageKey}:wallpaper:<themeId>`, and `${storageKey}:windows`. Values saved
+`${storageKey}:wallpaper:<themeId>`, `${storageKey}:view`, and
+`${storageKey}:windows`. Values saved
 by earlier versions are migrated: a light/dark value under `${storageKey}:theme`
 becomes the color scheme, and `${storageKey}:wallpaper` is read when a theme has
 no wallpaper of its own yet.
@@ -486,6 +520,7 @@ UI with the default query `(max-width: 720px), (pointer: coarse)`. Pass
 - `DesktopWidgets`, the widget column
 - `Dock` for pinned apps and currently open app windows
 - top menu bar with stateful nested menus
+- `DesktopWebsite` in place of all of the above while the view is `"website"`
 - desktop, file, and window context menu targets
 
 `MobileShell` renders the same provider state as:
@@ -495,6 +530,7 @@ UI with the default query `(max-width: 720px), (pointer: coarse)`. Pass
 - swipeable launcher pages when the icon grid exceeds one screen
 - a pinned bottom dock for common apps/files
 - a bottom-sheet active windows switcher
+- `DesktopWebsite` while the view is `"website"`
 
 Configure the mobile dock with `settings.mobileDock`. Entries are item ids in
 the `app:<appId>` or `file:<fileId>` format, or objects that also override the

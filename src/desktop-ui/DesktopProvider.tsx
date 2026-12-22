@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useDesktopAppearance } from "./appearance"
+import { useDesktopView } from "./view"
 import { builtInApps } from "./apps"
 import { DesktopContext } from "./DesktopContext"
 import { DesktopGlyphContext } from "./DesktopGlyphContext"
@@ -37,6 +38,7 @@ const defaultPersistence = {
     theme: true,
     colorScheme: true,
     wallpaper: true,
+    view: true,
     windows: true,
 } satisfies DesktopPersistenceSettings
 
@@ -210,6 +212,7 @@ export function DesktopProvider({
     const resolvedSettings = useMemo(() => resolveDesktopSettings(settings), [settings])
     const workspaceRef = useRef<HTMLDivElement>(null)
     const appearance = useDesktopAppearance(resolvedSettings, themes, wallpapers)
+    const { view, setView } = useDesktopView(resolvedSettings)
     const glyphSet = useMemo(() => (glyphs ? { ...desktopGlyphs, ...glyphs } : desktopGlyphs), [glyphs])
     const [wifiEnabled, setWifiEnabled] = useState(true)
     const [windows, setWindows] = useState<DesktopWindow[]>([])
@@ -478,6 +481,8 @@ export function DesktopProvider({
             widgets,
             settings: { ...resolvedSettings, wallpaper: appearance.wallpaper },
             ...appearance,
+            view,
+            setView,
             wifiEnabled,
             setWifiEnabled,
             windows,
@@ -527,6 +532,8 @@ export function DesktopProvider({
             snapWindow,
             appearance,
             updateWindow,
+            view,
+            setView,
             widgets,
             windows,
         ]

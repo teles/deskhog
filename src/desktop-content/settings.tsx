@@ -9,5 +9,10 @@ export const desktopSettings: DesktopSettings = {
     openOnSingleClick: false,
     // Links such as ?theme=1995 open the desktop in that theme.
     allowThemeFromUrl: true,
+    // "View as website": the same content as a plain page, for visitors who prefer one.
+    website: {
+        tagline: "Side projects and experiments.",
+        sections: ["app:about", { id: "file:docs-readme", title: "Docs" }, "file:links"],
+    },
     mobileDock: [{ id: "file:data", icon: resolveContentIcon("csv") }, "app:about", "app:settings"],
 }
