@@ -164,13 +164,13 @@ export const flatWallpapers: DesktopWallpaperDefinition[] = [
         id: "tangerine",
         label: "Tangerine",
         description: "Solid orange.",
-        background: { light: "#e0602d", dark: "#6e2a10" },
+        background: { light: "#c15327", dark: "#6e2a10" },
     },
     {
         id: "emerald",
         label: "Emerald",
         description: "Solid green.",
-        background: { light: "#11966a", dark: "#0a4a35" },
+        background: { light: "#0f845d", dark: "#0a4a35" },
     },
 ]
 

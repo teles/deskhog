@@ -1,59 +1,7 @@
 import { describe, expect, it } from "vitest"
-import source from "../styles.css?raw"
 import { desktopThemes, retroTheme } from "../themes"
-import aeroSource from "../themes/aero.css?raw"
-import bevelSource from "../themes/bevel.css?raw"
-import bitmapSource from "../themes/bitmap.css?raw"
-import flatSource from "../themes/flat.css?raw"
-import terminalSource from "../themes/terminal.css?raw"
+import { baseCss as css, baseTokenPreludes, themeRules, themeSources, topLevelBlocks } from "./support/css"
 
-const stripComments = (value: string) => value.replace(/\/\*[\s\S]*?\*\//g, "")
-const css = stripComments(source)
-const themeSources: Record<string, string> = {
-    aero: aeroSource,
-    bevel: bevelSource,
-    bitmap: bitmapSource,
-    flat: flatSource,
-    terminal: terminalSource,
-}
-
-/** Splits the stylesheet into top-level blocks: the selector or at-rule prelude and its body. */
-function topLevelBlocks(source: string) {
-    const blocks: Array<{ prelude: string; body: string }> = []
-    let depth = 0
-    let start = 0
-    let bodyStart = 0
-
-    for (let index = 0; index < source.length; index += 1) {
-        const char = source[index]
-        if (char === "{") {
-            if (depth === 0) bodyStart = index
-            depth += 1
-        } else if (char === "}") {
-            depth -= 1
-            if (depth === 0) {
-                blocks.push({
-                    prelude: source.slice(start, bodyStart).trim(),
-                    body: source.slice(bodyStart + 1, index),
-                })
-                start = index + 1
-            }
-        } else if (char === ";" && depth === 0) {
-            start = index + 1
-        }
-    }
-
-    return blocks
-}
-
-/** Theme rules, looking inside `@media` and `@supports`. `@keyframes` blocks are returned as they are. */
-function themeRules(source: string): Array<{ prelude: string; body: string }> {
-    return topLevelBlocks(source).flatMap((block) =>
-        /^@(media|supports)\b/.test(block.prelude) ? themeRules(block.body) : [block]
-    )
-}
-
-const baseTokenPreludes = [":where(:root)", ':where(:root[data-desktop-color-scheme="dark"])']
 const tokenPreludes = new Set([...baseTokenPreludes, "@theme inline"])
 const blocks = topLevelBlocks(css)
 const componentBlocks = blocks.filter((block) => !tokenPreludes.has(block.prelude))
@@ -101,7 +49,7 @@ describe("theme stylesheets", () => {
     for (const [id, themeSource] of Object.entries(themeSources)) {
         const scope = `:root[data-desktop-theme="${id}"]`
         const keyframesPrefix = `@keyframes desktop-ui-${id}-`
-        const allBlocks = themeRules(stripComments(themeSource))
+        const allBlocks = themeRules(themeSource)
         const themeBlocks = allBlocks.filter((block) => !block.prelude.startsWith("@keyframes"))
         const themeTokenPreludes = new Set([scope, `${scope}[data-desktop-color-scheme="dark"]`])
 

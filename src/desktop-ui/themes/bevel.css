@@ -37,10 +37,10 @@
     --desktop-border-strong: #5c574e;
     --desktop-text: #1f1c18;
     --desktop-muted: #5c574e;
-    --desktop-accent: #d4a017;
+    --desktop-accent: #8a6400;
     --desktop-accent-soft: rgba(212, 160, 23, 0.24);
-    --desktop-accent-text: #1f1c18;
-    --desktop-danger: #b3261e;
+    --desktop-accent-text: #ffffff;
+    --desktop-danger: #a8241c;
     --desktop-danger-text: #ffffff;
     --desktop-brand: var(--desktop-bevel-face);
     --desktop-brand-text: #1f1c18;
@@ -89,8 +89,8 @@
     --desktop-menu-border: var(--desktop-bevel-raised-border);
     --desktop-titlebar-bg: #a63a2b;
     --desktop-titlebar-text: #ffffff;
-    --desktop-titlebar-bg-inactive: #8f887c;
-    --desktop-titlebar-text-inactive: #e2ddd2;
+    --desktop-titlebar-bg-inactive: #736c62;
+    --desktop-titlebar-text-inactive: #f4f1ea;
     --desktop-titlebar-border: transparent;
     --desktop-titlebar-height: 24px;
     --desktop-title-size: 12px;

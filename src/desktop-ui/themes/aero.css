@@ -20,7 +20,7 @@
     --desktop-accent: #1565c0;
     --desktop-accent-soft: rgba(21, 101, 192, 0.16);
     --desktop-accent-text: #ffffff;
-    --desktop-danger: #d32f2f;
+    --desktop-danger: #c62828;
     --desktop-danger-text: #ffffff;
     --desktop-brand: linear-gradient(180deg, #3d84d6 0%, #12407e 52%, #0b2f61 100%);
     --desktop-brand-text: #ffffff;
@@ -40,7 +40,7 @@
 
     --desktop-selection-bg: linear-gradient(180deg, #e6f2ff, #bcdcff);
     --desktop-selection-text: #0b2f61;
-    --desktop-focus-ring: #3d84d6;
+    --desktop-focus-ring: var(--desktop-accent);
 
     --desktop-taskbar-bg: linear-gradient(
         180deg,
@@ -70,7 +70,7 @@
     --desktop-titlebar-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(214, 234, 252, 0.48));
     --desktop-titlebar-text: #0b2f61;
     --desktop-titlebar-bg-inactive: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(226, 238, 250, 0.38));
-    --desktop-titlebar-text-inactive: #4d6585;
+    --desktop-titlebar-text-inactive: #2f4058;
     --desktop-titlebar-border: rgba(18, 58, 110, 0.18);
     --desktop-titlebar-height: 36px;
     --desktop-title-weight: 600;
@@ -81,7 +81,7 @@
     --desktop-control-text: #12407e;
     --desktop-control-border: rgba(18, 58, 110, 0.4);
     --desktop-control-shadow: var(--desktop-shadow-control);
-    --desktop-control-close-bg: linear-gradient(180deg, #f6a59a 0%, #e0533f 48%, #c3301d 52%, #e26a55 100%);
+    --desktop-control-close-bg: linear-gradient(180deg, #f09080 0%, #e0533f 48%, #c3301d 52%, #e26a55 100%);
     --desktop-control-close-text: #ffffff;
 
     --desktop-icon-app: #8e6cf0;

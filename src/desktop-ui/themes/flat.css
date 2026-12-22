@@ -85,7 +85,7 @@
     --desktop-icon-flat-shade: 14%;
     --desktop-icon-label-bg: transparent;
     --desktop-icon-label-text: #ffffff;
-    --desktop-icon-label-bg-selected: rgba(255, 255, 255, 0.28);
+    --desktop-icon-label-bg-selected: rgba(0, 0, 0, 0.28);
     --desktop-icon-label-text-selected: #ffffff;
     --desktop-icon-label-radius: 0;
 
@@ -123,6 +123,7 @@
     --desktop-accent-soft: rgba(77, 143, 240, 0.18);
     --desktop-accent-text: #0b1526;
     --desktop-danger: #f06454;
+    --desktop-danger-text: #0b1526;
     --desktop-brand: #2f6fd6;
     --desktop-overlay: rgba(0, 0, 0, 0.6);
 

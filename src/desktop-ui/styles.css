@@ -38,8 +38,8 @@
     --desktop-muted: #6b6455;
     --desktop-accent: #2f5bd3;
     --desktop-accent-soft: rgba(47, 91, 211, 0.14);
-    --desktop-danger: #d9463b;
-    --desktop-brand: #d9463b;
+    --desktop-danger: #c84036;
+    --desktop-brand: #c84036;
 
     /* Text drawn on solid accent, danger, or brand fills */
     --desktop-accent-text: #ffffff;
@@ -212,7 +212,8 @@
     --desktop-accent: #6f8ff0;
     --desktop-accent-soft: rgba(111, 143, 240, 0.2);
     --desktop-danger: #f0695e;
-    --desktop-brand: #e5574b;
+    --desktop-danger-text: #23211d;
+    --desktop-brand: #c84036;
     --desktop-accent-text: #10131f;
     --desktop-shadow-color: #000000;
     --desktop-overlay: rgba(0, 0, 0, 0.5);
@@ -759,9 +760,14 @@
     gap: 12px;
     padding: 0 4px;
     font-variant-numeric: tabular-nums;
+    /* On the launcher the bar sits on the wallpaper, like the icon labels. */
+    color: var(--desktop-icon-label-text);
+    text-shadow: var(--desktop-mobile-label-shadow);
 }
 
 .desktop-ui__mobile-status-bar--window {
+    color: var(--desktop-text);
+    text-shadow: none;
     padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
     border-bottom: 1px solid color-mix(in srgb, var(--desktop-border) 70%, transparent);
     background: color-mix(in srgb, var(--desktop-panel) 78%, transparent);
@@ -770,12 +776,10 @@
 }
 
 .desktop-ui__mobile-status-bar time {
-    color: var(--desktop-text);
     font-size: 14px;
     font-weight: 760;
     line-height: 1;
     letter-spacing: -0.01em;
-    text-shadow: 0 1px 12px color-mix(in srgb, var(--desktop-panel) 72%, transparent);
 }
 
 .desktop-ui__mobile-status-right {
@@ -788,7 +792,6 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    color: var(--desktop-text);
     opacity: 0.86;
 }
 
@@ -819,7 +822,7 @@
     padding: 0 7px;
     border: 1px solid color-mix(in srgb, var(--desktop-border) 80%, transparent);
     border-radius: var(--desktop-radius-pill);
-    background: color-mix(in srgb, var(--desktop-panel) 58%, transparent);
+    background: color-mix(in srgb, var(--desktop-panel) 72%, transparent);
     color: var(--desktop-text);
     cursor: pointer;
     touch-action: manipulation;
@@ -834,7 +837,7 @@
 .desktop-ui__mobile-status-button:hover,
 .desktop-ui__mobile-status-button:focus-visible {
     border-color: color-mix(in srgb, var(--desktop-accent) 55%, var(--desktop-border));
-    background: color-mix(in srgb, var(--desktop-panel) 78%, transparent);
+    background: color-mix(in srgb, var(--desktop-panel) 86%, transparent);
 }
 
 .desktop-ui__mobile-status-button.is-danger {
@@ -860,7 +863,7 @@
     padding: 7px 12px;
     border: 1px solid color-mix(in srgb, var(--desktop-border) 70%, transparent);
     border-radius: var(--desktop-radius-pill);
-    background: color-mix(in srgb, var(--desktop-panel) 58%, transparent);
+    background: color-mix(in srgb, var(--desktop-panel) 80%, transparent);
     color: var(--desktop-text);
     -webkit-backdrop-filter: blur(20px) saturate(1.15);
     backdrop-filter: blur(20px) saturate(1.15);
@@ -884,7 +887,7 @@
 }
 
 .desktop-ui__mobile-spotlight input::placeholder {
-    color: color-mix(in srgb, var(--desktop-text) 54%, transparent);
+    color: color-mix(in srgb, var(--desktop-text) 78%, transparent);
 }
 
 .desktop-ui__mobile-spotlight-clear {
@@ -895,7 +898,7 @@
     place-items: center;
     border: 0;
     border-radius: var(--desktop-radius-pill);
-    background: color-mix(in srgb, var(--desktop-text) 16%, transparent);
+    background: var(--desktop-muted);
     color: var(--desktop-panel-strong);
     cursor: pointer;
     touch-action: manipulation;

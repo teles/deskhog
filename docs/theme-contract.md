@@ -282,7 +282,7 @@ fallback.
 
 Every theme, in every color scheme it supports, must pass:
 
-- Contrast of at least 4.5:1 for `text`, `muted`, `titlebar-text`, `selection-text`, `accent-text`, and `icon-label-text` against their backgrounds.
+- WCAG 2.2 AA contrast: at least 4.5:1 for text against its background, and 3:1 for icons that identify a control and for the focus ring. The library's text is 11–14px, so the large-text exception never applies. `__tests__/contrast.test.ts` checks this (see "Validation").
 - A visible focus ring on every interactive slot.
 - No pattern (`titlebar-pattern`, dithered wallpapers) behind body text.
 - `prefers-reduced-motion` disables animations regardless of `layout.motion`.
@@ -293,7 +293,12 @@ Every theme, in every color scheme it supports, must pass:
 - **Theme scoping:** the same test checks that every built-in theme except the base one has a stylesheet imported by `styles.css`, that every selector in it starts with `:root[data-desktop-theme="<id>"]`, and that raw colors appear only in its token blocks.
 - **Behavior:** provider tests cover theme selection, fallback, layout attributes, color scheme coercion, theme persistence, per-theme wallpapers, and themes from the URL; picker tests cover listing, selection, keyboard navigation, and hidden themes.
 - **Screenshots:** a headless Chrome script renders every theme on desktop (1440×900) and mobile (390×844) for visual review.
-- **Contrast (planned):** a test that computes the contrast pairs above for every theme. Token values live in CSS, so it needs to resolve them in a browser or parse the token blocks.
+- **Contrast:** `__tests__/contrast.test.ts` reads the token blocks of `styles.css` and each theme stylesheet, applies them in cascade order for every theme and color scheme, and measures about 45 text and background pairs: menu bar, menus, title bars, window text, buttons, selection, desktop icon labels, widgets, the mobile launcher, and the website view. A few component rules (the mobile search field and status bar) are read from `styles.css` as well.
+    - Translucent surfaces are painted over the layers listed under them. When the wallpaper is under a surface, every color of every wallpaper of that theme counts, because a window or icon can sit over any part of it. Photos have no known colors, so their fallback color stands in for them.
+    - A vertical gradient counts only across the middle of its box (30% to 70% of its height), where text sits, so a gloss highlight at the top does not count. Other gradients count with every stop.
+    - A text shadow that outlines text (`--desktop-mobile-label-shadow`) counts as a halo: the text is measured against the shadow color.
+    - Not covered: colors set in theme slot rules instead of tokens, icon tile colors (they come from content), and text inside apps.
+    - Run `CONTRAST_REPORT=1 pnpm exec vitest run src/desktop-ui/__tests__/contrast.test.ts` to print every measurement. When a theme fails, the message names the pair, the ratio, and both colors.
 
 ## Themes
 
@@ -301,7 +306,7 @@ Every theme, in every color scheme it supports, must pass:
 | --------------------- | ------------ | ----------- | -------------- | ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Retro (`retro`)       | none         | light, dark | `outline-tile` | left titles, floating dock                  | Phase 2 | Library default. Cream paper, ink outlines, hard offset shadows                                                          |
 | 1-bit (`bitmap`)      | 1984         | light       | `pixel`        | center titles, full-width dock, motion none | Phase 2 | 1-bit, dithered wallpapers, striped title bars                                                                           |
-| Bevel (`bevel`)       | 1995         | light       | `pixel` (78%)  | left titles, full-width dock, motion none   | Phase 3 | Raised and sunken bevels; plum desktop, brick-red title bars, mustard accent                                             |
+| Bevel (`bevel`)       | 1995         | light       | `pixel` (78%)  | left titles, full-width dock, motion none   | Phase 3 | Raised and sunken bevels; plum desktop, brick-red title bars, dark gold accent                                           |
 | Aero (`aero`)         | 2007         | light       | `glossy`       | left titles, floating dock, motion full     | Phase 2 | Glass with blur, glossy pills, sky and meadow wallpaper                                                                  |
 | Flat (`flat`)         | 2013         | light, dark | `flat-tile`    | left titles, full-width dock                | Phase 3 | Solid color blocks, square corners, no shadows; cobalt wallpapers                                                        |
 | Terminal (`terminal`) | none, hidden | dark        | `phosphor`     | left titles, full-width dock, motion subtle | Phase 4 | Easter egg (`crt` in the Terminal app). Monospace, glow, scanlines, inverse video, titles in the border, blinking cursor |
@@ -317,6 +322,7 @@ Terminal".
 2. **Theme engine and the first three themes.** Done. `DesktopThemeDefinition` and the `themes` prop, theme stylesheets, layout attributes, per-theme wallpapers and persistence, the glyph registry with `DesktopIconView` and five treatments, shared appearance menus, and the Appearance section in the demo Settings app. Retro became the library default, with a new illustrated "Hills" wallpaper. Window, title bar, taskbar, and dock styles moved from Tailwind utilities in components to token-driven CSS.
 3. **1995 and Flat.** Done. Two stylesheets and two wallpaper sets, plus base support they needed: per-side border colors, pressed states for buttons and window controls, a window frame band, a menu bar shadow, tinted `pixel` tiles, and mobile labels that follow the icon label tokens.
 4. **Terminal and sharing.** Done. The hidden Terminal theme and its `crt` unlock, `DesktopThemePicker` and `DesktopWallpaperPicker`, `getThemeWallpapers`, `listDesktopThemes` (hidden themes listed while active), `matchDesktopTheme`, and `settings.allowThemeFromUrl`. Theme stylesheets may now use `@media`, `@supports`, and prefixed keyframes.
+5. **Contrast test.** Done. The contrast test above, and the fixes it found: darker reds for Retro's brand and danger colors, dark text on the light danger fills of Retro and Flat dark, a darker accent, danger red, and inactive title bar in Bevel, a darker danger red, inactive title, and focus ring in Aero, a softer gloss on Aero's close button, darker Tangerine and Emerald wallpapers and a dark selected label in Flat, a more opaque mobile search field and status buttons, and a mobile status bar that uses the icon label colors over the wallpaper.
 
 ## Decisions
 

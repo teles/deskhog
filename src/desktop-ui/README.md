@@ -641,7 +641,10 @@ pnpm test
 ```
 
 Covers the reducer (open, focus, close, minimize, maximize, restore, snap,
-cycle, rebound).
+cycle, rebound), the provider, shells, menus, pickers, widgets, and the website
+view. Two tests guard themes: `styles.test.ts` keeps raw colors in token blocks
+and theme rules scoped to their theme, and `contrast.test.ts` checks WCAG AA
+contrast for every theme and color scheme. See `docs/theme-contract.md`.
 
 ## Accessibility
 
